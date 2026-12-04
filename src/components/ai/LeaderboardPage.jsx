@@ -24,7 +24,7 @@ export default function LeaderboardPage({ currentUser }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
       <div>
-        <h2 style={{ fontFamily: "'Syne',sans-serif", fontSize: 26, fontWeight: 800 }}>Leaderboard</h2>
+        <h2 style={{ fontFamily: "StudyLines,'Syne',sans-serif", fontSize: 26, fontWeight: 800 }}>Leaderboard</h2>
         <p style={{ color: COLORS.muted, marginTop: 4, fontSize: 14 }}>Top students ranked by XP — updated live from server.</p>
       </div>
       <Card>
@@ -47,7 +47,7 @@ export default function LeaderboardPage({ currentUser }) {
                     </div>
                     <div style={{ fontSize: 12, color: COLORS.muted, marginTop: 2 }}>🔥 {u.streak} streak · 🏅 {(u.badges || []).length} badges</div>
                   </div>
-                  <div style={{ fontFamily: "'Syne',sans-serif", fontWeight: 800, fontSize: 18, color: COLORS.gold }}>{u.xp} <span style={{ fontSize: 11, fontWeight: 400, color: COLORS.muted }}>XP</span></div>
+                  <div style={{ fontFamily: "StudyLines,'Syne',sans-serif", fontWeight: 800, fontSize: 18, color: COLORS.gold }}>{u.xp} <span style={{ fontSize: 11, fontWeight: 400, color: COLORS.muted }}>XP</span></div>
                 </div>
               );
             })}

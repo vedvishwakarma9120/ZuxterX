@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@splinetool/react-spline": "^4.1.0",
+    "@supabase/supabase-js": "^2.120.0",
     "html2pdf.js": "^0.10.1",
     "react": "^19.2.4",
     "react-dom": "^19.2.4"

@@ -51,3 +51,12 @@ export const ALL_BADGES = [
   { id: "explorer", icon: "🧭", label: "Explorer", desc: "Tried all 3 AI features" },
   { id: "top3", icon: "🏆", label: "Top 3", desc: "Reached top 3 on leaderboard" },
 ];
+
+export const STUDY_NAV = [
+  { id: "planner", icon: "🗓", label: "Study Planner", mobileLabel: "Plan" },
+  { id: "questions", icon: "❓", label: "Questions", mobileLabel: "Questions" },
+  { id: "summary", icon: "📝", label: "AI Summary", mobileLabel: "Summary" },
+  { id: "connect", icon: "🌐", label: "ZuxterConnect", mobileLabel: "Connect" },
+  { id: "badges", icon: "🏅", label: "Achievements", mobileLabel: "Badges" },
+  { id: "leaderboard", icon: "🏆", label: "Leaderboard", mobileLabel: "Rank" },
+];

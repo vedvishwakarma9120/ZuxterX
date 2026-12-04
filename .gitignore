@@ -23,6 +23,16 @@ dist-ssr
 *.sln
 *.sw?
 .env
+.env.*
+.[Ee][Nn][Vv]
+[Ss][Kk][Ii][Ll][Ll].[Mm][Dd]
+[Pp][Rr][Oo][Mm][Pp][Tt].[Mm][Dd]
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*.json
+*service-account*.json
 __pycache__/
 *.py[cod]
 *$py.class

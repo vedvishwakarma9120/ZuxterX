@@ -14,14 +14,14 @@ function formatResponse(text) {
     const line = lines[i];
     const trimmed = line.trim();
     if (!trimmed) { elements.push(<div key={i} style={{ height: 8 }} />); continue; }
-    if (/^\d+[\.\)]/.test(trimmed)) {
+    if (/^\d+[.)]/.test(trimmed)) {
       elements.push(
         <div key={i} style={{ display: "flex", alignItems: "flex-start", gap: 10, marginTop: 18, marginBottom: 4 }}>
           <span style={{ minWidth: 28, height: 28, borderRadius: 8, background: `linear-gradient(135deg,${COLORS.accent},${COLORS.blue})`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, fontWeight: 800, color: "#000", flexShrink: 0 }}>
             {trimmed.match(/^\d+/)[0]}
           </span>
-          <p style={{ fontWeight: 800, color: COLORS.accent, fontSize: 15, fontFamily: "'Syne',sans-serif", lineHeight: "28px", margin: 0 }}>
-            {trimmed.replace(/^\d+[\.\)]\s*/, "")}
+          <p style={{ fontWeight: 800, color: COLORS.accent, fontSize: 15, fontFamily: "StudyLines,'Syne',sans-serif", lineHeight: "28px", margin: 0 }}>
+            {trimmed.replace(/^\d+[.)]\s*/, "")}
           </p>
         </div>
       );
@@ -78,14 +78,14 @@ function SyllabusInput({ value, onChange }) {
     <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
       <label style={{ fontSize: 12, color: COLORS.muted, fontWeight: 500, letterSpacing: ".05em", textTransform: "uppercase" }}>Syllabus / Topic</label>
       <textarea value={value} onChange={(e) => onChange(e.target.value)} placeholder="Paste your syllabus or topic here…" rows={5}
-        style={{ background: COLORS.surfaceAlt, border: `1px solid ${COLORS.border}`, borderRadius: 10, padding: "11px 14px", color: COLORS.text, fontFamily: "'DM Sans',sans-serif", fontSize: 14, outline: "none", resize: "vertical" }}
+        style={{ background: COLORS.surfaceAlt, border: `1px solid ${COLORS.border}`, borderRadius: 10, padding: "11px 14px", color: COLORS.text, fontFamily: "StudyLines,'DM Sans',sans-serif", fontSize: 14, outline: "none", resize: "vertical" }}
         onFocus={(e) => (e.target.style.borderColor = COLORS.accent)}
         onBlur={(e) => (e.target.style.borderColor = COLORS.border)} />
     </div>
   );
 }
 
-export function PlannerPage({ user, onUpdate }) {
+export function PlannerPage({ onUpdate }) {
   const [syllabus, setSyllabus] = useState("");
   const [days, setDays] = useState("7");
   const [result, setResult] = useState("");
@@ -99,14 +99,14 @@ export function PlannerPage({ user, onUpdate }) {
       setResult(out);
       const updated = await recordActivity("planner");
       if (updated) onUpdate(updated);
-    } catch { setResult("Error generating plan."); }
+    } catch (error) { setResult(error.message || "Error generating plan."); }
     setLoading(false);
   }
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
       <div>
-        <h2 style={{ fontFamily: "'Syne',sans-serif", fontSize: 26, fontWeight: 800 }}>Study Planner</h2>
+        <h2 style={{ fontFamily: "StudyLines,'Syne',sans-serif", fontSize: 26, fontWeight: 800 }}>Study Planner</h2>
         <p style={{ color: COLORS.muted, marginTop: 4, fontSize: 14 }}>Get a personalized day-by-day study schedule.</p>
       </div>
       <Card>
@@ -115,7 +115,7 @@ export function PlannerPage({ user, onUpdate }) {
           <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
             <label style={{ fontSize: 12, color: COLORS.muted, fontWeight: 500, textTransform: "uppercase" }}>Study Duration (days)</label>
             <input type="number" value={days} onChange={(e) => setDays(e.target.value)}
-              style={{ background: COLORS.surfaceAlt, border: `1px solid ${COLORS.border}`, borderRadius: 10, padding: "11px 14px", color: COLORS.text, fontFamily: "'DM Sans',sans-serif", fontSize: 14, outline: "none" }} />
+              style={{ background: COLORS.surfaceAlt, border: `1px solid ${COLORS.border}`, borderRadius: 10, padding: "11px 14px", color: COLORS.text, fontFamily: "StudyLines,'DM Sans',sans-serif", fontSize: 14, outline: "none" }} />
           </div>
           <Btn onClick={generate} disabled={loading || !syllabus.trim()}>{loading ? "Generating…" : "✨ Generate Study Plan"}</Btn>
           {loading && <Spinner />}
@@ -126,7 +126,7 @@ export function PlannerPage({ user, onUpdate }) {
   );
 }
 
-export function QuestionsPage({ user, onUpdate }) {
+export function QuestionsPage({ onUpdate }) {
   const [syllabus, setSyllabus] = useState("");
   const [level, setLevel] = useState("mixed");
   const [result, setResult] = useState("");
@@ -140,14 +140,14 @@ export function QuestionsPage({ user, onUpdate }) {
       setResult(out);
       const updated = await recordActivity("questions");
       if (updated) onUpdate(updated);
-    } catch { setResult("Error generating questions."); }
+    } catch (error) { setResult(error.message || "Error generating questions."); }
     setLoading(false);
   }
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
       <div>
-        <h2 style={{ fontFamily: "'Syne',sans-serif", fontSize: 26, fontWeight: 800 }}>Important Questions</h2>
+        <h2 style={{ fontFamily: "StudyLines,'Syne',sans-serif", fontSize: 26, fontWeight: 800 }}>Important Questions</h2>
         <p style={{ color: COLORS.muted, marginTop: 4, fontSize: 14 }}>AI-generated exam-ready questions.</p>
       </div>
       <Card>
@@ -173,7 +173,7 @@ export function QuestionsPage({ user, onUpdate }) {
   );
 }
 
-export function SummaryPage({ user, onUpdate }) {
+export function SummaryPage({ onUpdate }) {
   const [syllabus, setSyllabus] = useState("");
   const [style, setStyle] = useState("concise");
   const [result, setResult] = useState("");
@@ -187,14 +187,14 @@ export function SummaryPage({ user, onUpdate }) {
       setResult(out);
       const updated = await recordActivity("summary");
       if (updated) onUpdate(updated);
-    } catch { setResult("Error generating summary."); }
+    } catch (error) { setResult(error.message || "Error generating summary."); }
     setLoading(false);
   }
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
       <div>
-        <h2 style={{ fontFamily: "'Syne',sans-serif", fontSize: 26, fontWeight: 800 }}>AI Summaries</h2>
+        <h2 style={{ fontFamily: "StudyLines,'Syne',sans-serif", fontSize: 26, fontWeight: 800 }}>AI Summaries</h2>
         <p style={{ color: COLORS.muted, marginTop: 4, fontSize: 14 }}>Condensed, revision-ready summaries.</p>
       </div>
       <Card>

@@ -1,3 +1,4 @@
+import { timeAgo, useCurrentTime } from "../../utils/time";
 import React, { useState } from "react";
 import { COLORS } from "../../config/constants";
 import Avatar from "../common/Avatar";
@@ -6,15 +7,6 @@ import PostShareModal from "./PostShareModal";
 
 import { BASE_URL } from "../../config/constants";
 
-function timeAgo(ts) {
-  const diff = Date.now() - new Date(ts).getTime();
-  const m = Math.floor(diff / 60000);
-  if (m < 1) return "just now";
-  if (m < 60) return `${m}m ago`;
-  const h = Math.floor(m / 60);
-  if (h < 24) return `${h}h ago`;
-  return `${Math.floor(h / 24)}d ago`;
-}
 
 export default function PostCard({
   post,
@@ -26,6 +18,7 @@ export default function PostCard({
   onDelete,
   onEdit,
 }) {
+  const now = useCurrentTime();
   const [showComments, setShowComments] = useState(false);
   const [showShare, setShowShare] = useState(false);
   const [commentText, setCommentText] = useState("");
@@ -51,7 +44,7 @@ export default function PostCard({
       });
       setEditing(false);
       if (onEdit) onEdit(post._id, editText);
-    } catch {}
+    } catch { alert("Could not save the post. Please retry."); }
     setSaving(false);
   }
 
@@ -79,7 +72,7 @@ export default function PostCard({
           <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
             <span
               onClick={() => onViewProfile(post.authorId)}
-              style={{ fontWeight: 700, fontSize: 14, fontFamily: "'Syne',sans-serif", cursor: "pointer", color: COLORS.text }}
+              style={{ fontWeight: 700, fontSize: 14, fontFamily: "StudyLines,'Syne',sans-serif", cursor: "pointer", color: COLORS.text }}
               onMouseOver={(e) => (e.target.style.color = COLORS.blue)}
               onMouseOut={(e) => (e.target.style.color = COLORS.text)}
             >
@@ -88,7 +81,7 @@ export default function PostCard({
             {(post.authorSpecialBadges || []).length > 0 && (
               <SpecialBadgeRow badges={post.authorSpecialBadges} />
             )}
-            <span style={{ fontSize: 11, color: COLORS.muted }}>{timeAgo(post.createdAt)}</span>
+            <span style={{ fontSize: 11, color: COLORS.muted }}>{timeAgo(post.createdAt, now)}</span>
             {!isOwn && (
               <button
                 className="connect-btn"
@@ -98,7 +91,7 @@ export default function PostCard({
                   border: `1px solid ${isFollowing ? COLORS.border : COLORS.blue + "55"}`,
                   borderRadius: 6, padding: "2px 10px", fontSize: 11,
                   color: isFollowing ? COLORS.muted : COLORS.blue,
-                  cursor: "pointer", fontFamily: "'Outfit',sans-serif", fontWeight: 600,
+                  cursor: "pointer", fontFamily: "StudyLines,'Outfit',sans-serif", fontWeight: 600,
                 }}
               >
                 {isFollowing ? "Following" : "+ Follow"}
@@ -108,13 +101,13 @@ export default function PostCard({
               <div style={{ marginLeft: "auto", display: "flex", gap: 6 }}>
                 <button
                   onClick={() => { setEditing((v) => !v); setEditText(post.text || ""); }}
-                  style={{ background: COLORS.surfaceAlt, border: `1px solid ${COLORS.border}`, borderRadius: 6, padding: "2px 9px", fontSize: 11, color: COLORS.muted, cursor: "pointer", fontFamily: "'Outfit',sans-serif", fontWeight: 600 }}
+                  style={{ background: COLORS.surfaceAlt, border: `1px solid ${COLORS.border}`, borderRadius: 6, padding: "2px 9px", fontSize: 11, color: COLORS.muted, cursor: "pointer", fontFamily: "StudyLines,'Outfit',sans-serif", fontWeight: 600 }}
                 >
                   ✏️ Edit
                 </button>
                 <button
                   onClick={() => { if (window.confirm("Delete this post?")) onDelete(post._id); }}
-                  style={{ background: COLORS.danger + "18", border: `1px solid ${COLORS.danger}44`, borderRadius: 6, padding: "2px 9px", fontSize: 11, color: COLORS.danger, cursor: "pointer", fontFamily: "'Outfit',sans-serif", fontWeight: 600 }}
+                  style={{ background: COLORS.danger + "18", border: `1px solid ${COLORS.danger}44`, borderRadius: 6, padding: "2px 9px", fontSize: 11, color: COLORS.danger, cursor: "pointer", fontFamily: "StudyLines,'Outfit',sans-serif", fontWeight: 600 }}
                 >
                   🗑 Delete
                 </button>
@@ -131,19 +124,19 @@ export default function PostCard({
             value={editText}
             onChange={(e) => setEditText(e.target.value)}
             rows={3}
-            style={{ background: COLORS.surfaceAlt, border: `1px solid ${COLORS.blue}`, borderRadius: 10, padding: "10px 14px", color: COLORS.text, fontFamily: "'DM Sans',sans-serif", fontSize: 14, outline: "none", resize: "none", width: "100%", caretColor: COLORS.text }}
+            style={{ background: COLORS.surfaceAlt, border: `1px solid ${COLORS.blue}`, borderRadius: 10, padding: "10px 14px", color: COLORS.text, fontFamily: "StudyLines,'DM Sans',sans-serif", fontSize: 14, outline: "none", resize: "none", width: "100%", caretColor: COLORS.text }}
           />
           <div style={{ display: "flex", gap: 8 }}>
             <button
               onClick={saveEdit}
               disabled={saving || !editText.trim()}
-              style={{ background: COLORS.blue, border: "none", borderRadius: 8, padding: "7px 16px", color: "#000", cursor: "pointer", fontFamily: "'Outfit',sans-serif", fontWeight: 700, fontSize: 13 }}
+              style={{ background: COLORS.blue, border: "none", borderRadius: 8, padding: "7px 16px", color: "#000", cursor: "pointer", fontFamily: "StudyLines,'Outfit',sans-serif", fontWeight: 700, fontSize: 13 }}
             >
               {saving ? "Saving…" : "Save"}
             </button>
             <button
               onClick={() => setEditing(false)}
-              style={{ background: "transparent", border: `1px solid ${COLORS.border}`, borderRadius: 8, padding: "7px 16px", color: COLORS.muted, cursor: "pointer", fontFamily: "'Outfit',sans-serif", fontSize: 13 }}
+              style={{ background: "transparent", border: `1px solid ${COLORS.border}`, borderRadius: 8, padding: "7px 16px", color: COLORS.muted, cursor: "pointer", fontFamily: "StudyLines,'Outfit',sans-serif", fontSize: 13 }}
             >
               Cancel
             </button>
@@ -161,19 +154,19 @@ export default function PostCard({
         <button
           className="like-btn"
           onClick={(e) => { e.stopPropagation(); onLike(); }}
-          style={{ display: "flex", alignItems: "center", gap: 5, background: liked ? "rgba(255,80,80,0.12)" : COLORS.surfaceAlt, borderRadius: 4, padding: "3px 8px", border: `1px solid ${liked ? "rgba(255,80,80,0.4)" : COLORS.border}`, cursor: "pointer", color: liked ? "#ff5555" : COLORS.muted, fontSize: 12, fontFamily: "'Outfit',sans-serif", fontWeight: liked ? 700 : 400, transition: "all .15s" }}
+          style={{ display: "flex", alignItems: "center", gap: 5, background: liked ? "rgba(255,80,80,0.12)" : COLORS.surfaceAlt, borderRadius: 4, padding: "3px 8px", border: `1px solid ${liked ? "rgba(255,80,80,0.4)" : COLORS.border}`, cursor: "pointer", color: liked ? "#ff5555" : COLORS.muted, fontSize: 12, fontFamily: "StudyLines,'Outfit',sans-serif", fontWeight: liked ? 700 : 400, transition: "all .15s" }}
         >
           <span style={{ fontSize: 14, lineHeight: 1 }}>{liked ? "❤️" : "🤍"}</span> {(post.likes || []).length}
         </button>
         <button
           onClick={() => setShowComments((v) => !v)}
-          style={{ display: "flex", alignItems: "center", gap: 6, background: "transparent", border: "none", cursor: "pointer", color: showComments ? COLORS.blue : COLORS.muted, fontSize: 13, fontFamily: "'Outfit',sans-serif" }}
+          style={{ display: "flex", alignItems: "center", gap: 6, background: "transparent", border: "none", cursor: "pointer", color: showComments ? COLORS.blue : COLORS.muted, fontSize: 13, fontFamily: "StudyLines,'Outfit',sans-serif" }}
         >
           <span style={{ fontSize: 16 }}>💬</span> {(post.comments || []).length}
         </button>
         <button
           onClick={() => setShowShare(true)}
-          style={{ display: "flex", alignItems: "center", gap: 6, background: "transparent", border: "none", cursor: "pointer", color: COLORS.blue, fontSize: 13, fontFamily: "'Outfit',sans-serif", marginLeft: "auto" }}
+          style={{ display: "flex", alignItems: "center", gap: 6, background: "transparent", border: "none", cursor: "pointer", color: COLORS.blue, fontSize: 13, fontFamily: "StudyLines,'Outfit',sans-serif", marginLeft: "auto" }}
         >
           <span style={{ fontSize: 15 }}>↗️</span> Share
         </button>
@@ -200,13 +193,13 @@ export default function PostCard({
               onChange={(e) => setCommentText(e.target.value)}
               placeholder="Write a comment…"
               onKeyDown={(e) => { if (e.key === "Enter" && commentText.trim()) { onComment(commentText); setCommentText(""); } }}
-              style={{ flex: 1, background: COLORS.surfaceAlt, border: `1px solid ${COLORS.border}`, borderRadius: 8, padding: "7px 12px", color: COLORS.text, fontFamily: "'DM Sans',sans-serif", fontSize: 13, outline: "none", caretColor: COLORS.text }}
+              style={{ flex: 1, background: COLORS.surfaceAlt, border: `1px solid ${COLORS.border}`, borderRadius: 8, padding: "7px 12px", color: COLORS.text, fontFamily: "StudyLines,'DM Sans',sans-serif", fontSize: 13, outline: "none", caretColor: COLORS.text }}
               onFocus={(e) => (e.target.style.borderColor = COLORS.blue)}
               onBlur={(e) => (e.target.style.borderColor = COLORS.border)}
             />
             <button
               onClick={() => { if (commentText.trim()) { onComment(commentText); setCommentText(""); } }}
-              style={{ background: COLORS.blue, border: "none", borderRadius: 8, padding: "7px 11px", color: "#000", cursor: "pointer", fontFamily: "'Outfit',sans-serif", fontWeight: 600, fontSize: 12, whiteSpace: "nowrap", flexShrink: 0 }}
+              style={{ background: COLORS.blue, border: "none", borderRadius: 8, padding: "7px 11px", color: "#000", cursor: "pointer", fontFamily: "StudyLines,'Outfit',sans-serif", fontWeight: 600, fontSize: 12, whiteSpace: "nowrap", flexShrink: 0 }}
             >
               Send
             </button>

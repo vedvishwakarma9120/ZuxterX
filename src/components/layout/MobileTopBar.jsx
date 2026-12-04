@@ -5,7 +5,7 @@ import { COLORS } from "../../config/constants";
 export default function MobileTopBar({ user, onAvatarClick, onNotifClick, onMsgClick, onSupportClick, notifCount, msgCount, active }) {
   return (
     <div className="mobile-topbar">
-      <div style={{ fontFamily: "'Syne',sans-serif", fontWeight: 800, fontSize: 20 }}>
+      <div style={{ fontFamily: "StudyLines,'Syne',sans-serif", fontWeight: 800, fontSize: 20 }}>
         Zuxter<span style={{ color: COLORS.accent }}>X</span>
       </div>
       <div style={{ display: "flex", gap: 8, alignItems: "center" }}>

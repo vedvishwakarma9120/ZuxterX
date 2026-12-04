@@ -6,27 +6,7 @@ import Btn from "../common/Btn";
 
 import { BASE_URL } from "../../config/constants";
 
-function BtnSpinner() {
-  const [deg, setDeg] = useState(0);
-  useEffect(() => {
-    const id = setInterval(() => setDeg((d) => (d + 10) % 360), 30);
-    return () => clearInterval(id);
-  }, []);
-  return (
-    <span
-      style={{
-        display: "inline-block",
-        width: 14,
-        height: 14,
-        border: "2px solid rgba(0,0,0,0.2)",
-        borderTop: "2px solid #000",
-        borderRadius: "50%",
-        transform: `rotate(${deg}deg)`,
-        flexShrink: 0,
-      }}
-    />
-  );
-}
+import { BtnSpinner } from "../common/Spinner";
 
 async function adminFetch(path, method = "GET", body = null) {
   const opts = {
@@ -68,7 +48,7 @@ function GuestTicketReply({ ticketId, onDone }) {
         setSent(true);
         setTimeout(onDone, 1000);
       }
-    } catch {}
+    } catch { alert("Could not send the reply. Please retry."); }
     setSending(false);
   }
 
@@ -107,7 +87,7 @@ function GuestTicketReply({ ticketId, onDone }) {
           borderRadius: 10,
           padding: "12px 14px",
           color: COLORS.text,
-          fontFamily: "'DM Sans',sans-serif",
+          fontFamily: "StudyLines,'DM Sans',sans-serif",
           fontSize: 13,
           outline: "none",
           resize: "none",
@@ -131,7 +111,7 @@ function GuestTicketReply({ ticketId, onDone }) {
             cursor: sending ? "not-allowed" : "pointer",
             fontSize: 13,
             fontWeight: 700,
-            fontFamily: "'Outfit',sans-serif",
+            fontFamily: "StudyLines,'Outfit',sans-serif",
             display: "flex",
             alignItems: "center",
             gap: 7,
@@ -228,7 +208,7 @@ function TicketCard({ ticket, onReply, onDelete }) {
               color: COLORS.danger,
               cursor: "pointer",
               fontSize: 11,
-              fontFamily: "'Outfit',sans-serif",
+              fontFamily: "StudyLines,'Outfit',sans-serif",
               fontWeight: 600,
             }}
           >
@@ -277,7 +257,7 @@ function TicketCard({ ticket, onReply, onDelete }) {
               color: COLORS.admin,
               cursor: "pointer",
               fontSize: 12,
-              fontFamily: "'Outfit',sans-serif",
+              fontFamily: "StudyLines,'Outfit',sans-serif",
               fontWeight: 600,
             }}
           >
@@ -297,7 +277,7 @@ function TicketCard({ ticket, onReply, onDelete }) {
                   borderRadius: 8,
                   padding: "8px 12px",
                   color: COLORS.text,
-                  fontFamily: "'DM Sans',sans-serif",
+                  fontFamily: "StudyLines,'DM Sans',sans-serif",
                   fontSize: 13,
                   outline: "none",
                   caretColor: COLORS.text,
@@ -313,7 +293,7 @@ function TicketCard({ ticket, onReply, onDelete }) {
                   padding: "7px 12px",
                   color: "#fff",
                   cursor: sending ? "not-allowed" : "pointer",
-                  fontFamily: "'Outfit',sans-serif",
+                  fontFamily: "StudyLines,'Outfit',sans-serif",
                   fontWeight: 700,
                   fontSize: 12,
                   display: "flex",
@@ -349,7 +329,6 @@ export default function AdminPanel({ adminEmail, onLogout }) {
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState("");
   const [editName, setEditName] = useState("");
-  const [editEmail, setEditEmail] = useState("");
   const [editXp, setEditXp] = useState("");
   const [editStreak, setEditStreak] = useState("");
   const [badgeInput, setBadgeInput] = useState("first_plan");
@@ -382,36 +361,41 @@ export default function AdminPanel({ adminEmail, onLogout }) {
 
   const setGoal = (k, v) => setAchGoals((g) => ({ ...g, [k]: v }));
 
-  async function loadUsers() {
-    setLoading(true);
-    const { ok, data } = await adminFetch("/admin/users");
-    if (ok) setUsers(data);
-    setLoading(false);
+  function loadUsers() {
+    return adminFetch("/admin/users").then(({ ok, data }) => {
+      if (ok) setUsers(data);
+      setLoading(false);
+    });
   }
 
-  async function loadTickets() {
-    const { ok, data } = await adminFetch("/admin/tickets");
-    if (ok) setTickets(data);
+  function loadTickets() {
+    return adminFetch("/admin/tickets").then(({ ok, data }) => {
+      if (ok) setTickets(data);
+    });
   }
 
-  async function loadGuestTickets() {
-    const { ok, data } = await adminFetch("/admin/guest-tickets");
-    if (ok) setGuestTickets(data);
+  function loadGuestTickets() {
+    return adminFetch("/admin/guest-tickets").then(({ ok, data }) => {
+      if (ok) setGuestTickets(data);
+    });
   }
 
-  async function loadCustomAchievements() {
-    const { ok, data } = await adminFetch("/admin/achievements");
-    if (ok) setCustomAchievements(data);
+  function loadCustomAchievements() {
+    return adminFetch("/admin/achievements").then(({ ok, data }) => {
+      if (ok) setCustomAchievements(data);
+    });
   }
 
-  async function loadConnectPosts() {
-    const { ok, data } = await adminFetch("/admin/connect-posts");
-    if (ok) setConnectPosts(data);
+  function loadConnectPosts() {
+    return adminFetch("/admin/connect-posts").then(({ ok, data }) => {
+      if (ok) setConnectPosts(data);
+    });
   }
 
-  async function loadOnline() {
-    const { ok, data } = await adminFetch("/admin/online-users");
-    if (ok) setOnlineUsers(data);
+  function loadOnline() {
+    return adminFetch("/admin/online-users").then(({ ok, data }) => {
+      if (ok) setOnlineUsers(data);
+    });
   }
 
   useEffect(() => {
@@ -430,7 +414,6 @@ export default function AdminPanel({ adminEmail, onLogout }) {
     setMsg("");
     setErr("");
     setEditName(u.name);
-    setEditEmail(u.email);
     setEditXp(String(u.xp));
     setEditStreak(String(u.streak));
     setShowBanConfirm(false);
@@ -443,6 +426,7 @@ export default function AdminPanel({ adminEmail, onLogout }) {
     const { ok, data } = await adminFetch(path, method, body);
     if (ok) {
       setMsg(data.msg || "Done");
+      setLoading(true);
       loadUsers();
       if (selected) setSelected((prev) => ({ ...prev, ...(data.user || {}) }));
     } else setErr(data.msg || "Error");
@@ -489,7 +473,7 @@ export default function AdminPanel({ adminEmail, onLogout }) {
     borderRadius: 8,
     padding: "8px 12px",
     color: COLORS.text,
-    fontFamily: "'DM Sans',sans-serif",
+    fontFamily: "StudyLines,'DM Sans',sans-serif",
     fontSize: 13,
     outline: "none",
     width: "100%",
@@ -508,25 +492,22 @@ export default function AdminPanel({ adminEmail, onLogout }) {
   ];
 
   return (
-    <div style={{ display: "flex", minHeight: "100vh", background: COLORS.bg }}>
+    <div className="admin-shell" style={{ background: COLORS.bg }}>
       <style>{getCss()}</style>
 
       {/* LEFT — user list */}
-      <div
+      <div className="admin-directory"
         style={{
-          width: 280,
           background: COLORS.surface,
           borderRight: `1px solid ${COLORS.border}`,
           display: "flex",
           flexDirection: "column",
-          height: "100vh",
-          position: "sticky",
-          top: 0,
+
         }}
       >
         <div style={{ padding: "20px 16px", borderBottom: `1px solid ${COLORS.border}` }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
-            <h2 style={{ fontFamily: "'Syne',sans-serif", fontWeight: 800, fontSize: 18 }}>
+            <h2 style={{ fontFamily: "StudyLines,'Syne',sans-serif", fontWeight: 800, fontSize: 18 }}>
               🛡 Admin <span style={{ color: COLORS.admin }}>Panel</span>
             </h2>
             <button
@@ -539,7 +520,7 @@ export default function AdminPanel({ adminEmail, onLogout }) {
                 color: COLORS.danger,
                 cursor: "pointer",
                 fontSize: 12,
-                fontFamily: "'Outfit',sans-serif",
+                fontFamily: "StudyLines,'Outfit',sans-serif",
               }}
             >
               Exit
@@ -562,7 +543,7 @@ export default function AdminPanel({ adminEmail, onLogout }) {
                   background: tab === t.id ? COLORS.admin + "18" : "transparent",
                   color: tab === t.id ? COLORS.admin : COLORS.muted,
                   cursor: "pointer",
-                  fontFamily: "'Outfit',sans-serif",
+                  fontFamily: "StudyLines,'Outfit',sans-serif",
                   fontSize: 12,
                   fontWeight: 600,
                   textAlign: "left",
@@ -711,7 +692,7 @@ export default function AdminPanel({ adminEmail, onLogout }) {
       </div>
 
       {/* RIGHT — content area */}
-      <div style={{ flex: 1, padding: "24px", overflowY: "auto" }}>
+      <div className="admin-content">
         {/* USERS TAB */}
         {tab === "users" && !selected && (
           <div style={{ color: COLORS.muted, textAlign: "center", paddingTop: 80 }}>
@@ -722,11 +703,11 @@ export default function AdminPanel({ adminEmail, onLogout }) {
         )}
 
         {tab === "users" && selected && (
-          <div style={{ maxWidth: "100%", display: "flex", flexDirection: "column", gap: 20 }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
               <Avatar src={selected.avatar} name={selected.name} size={56} />
               <div>
-                <div style={{ fontFamily: "'Syne',sans-serif", fontWeight: 800, fontSize: 20 }}>
+                <div style={{ fontFamily: "StudyLines,'Syne',sans-serif", fontWeight: 800, fontSize: 20 }}>
                   {selected.name}
                 </div>
                 <div style={{ color: COLORS.muted, fontSize: 13 }}>{selected.email}</div>
@@ -772,7 +753,7 @@ export default function AdminPanel({ adminEmail, onLogout }) {
               </div>
             )}
 
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%, 240px),1fr))", gap: 12 }}>
               <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                 <label
                   style={{
@@ -799,7 +780,7 @@ export default function AdminPanel({ adminEmail, onLogout }) {
                 >
                   Email
                 </label>
-                <input value={editEmail} onChange={(e) => setEditEmail(e.target.value)} style={panelInput} />
+                <input value={selected.email} readOnly title="Managed by Supabase Auth" style={panelInput} />
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                 <label
@@ -847,7 +828,7 @@ export default function AdminPanel({ adminEmail, onLogout }) {
                 action(
                   `/admin/user/${selected.id}/update`,
                   "POST",
-                  { name: editName, email: editEmail, xp: parseInt(editXp), streak: parseInt(editStreak) },
+                  { name: editName, xp: parseInt(editXp), streak: parseInt(editStreak) },
                   "save"
                 )
               }
@@ -1002,7 +983,7 @@ export default function AdminPanel({ adminEmail, onLogout }) {
                     cursor: "pointer",
                     fontSize: 12,
                     fontWeight: 700,
-                    fontFamily: "'Outfit',sans-serif",
+                    fontFamily: "StudyLines,'Outfit',sans-serif",
                   }}
                 >
                   Cancel
@@ -1057,7 +1038,7 @@ export default function AdminPanel({ adminEmail, onLogout }) {
             <div style={{ borderTop: `1px solid ${COLORS.border}`, paddingTop: 16 }}>
               <div
                 style={{
-                  fontFamily: "'Syne',sans-serif",
+                  fontFamily: "StudyLines,'Syne',sans-serif",
                   fontWeight: 700,
                   fontSize: 14,
                   marginBottom: 12,
@@ -1140,7 +1121,7 @@ export default function AdminPanel({ adminEmail, onLogout }) {
                       fontSize: 12,
                       color: COLORS.muted,
                       cursor: "pointer",
-                      fontFamily: "'Outfit',sans-serif",
+                      fontFamily: "StudyLines,'Outfit',sans-serif",
                       fontWeight: 500,
                       transition: "all .15s",
                     }}
@@ -1166,7 +1147,7 @@ export default function AdminPanel({ adminEmail, onLogout }) {
         {/* TICKETS TAB */}
         {tab === "tickets" && (
           <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-            <h3 style={{ fontFamily: "'Syne',sans-serif", fontWeight: 800, fontSize: 20 }}>Support Tickets</h3>
+            <h3 style={{ fontFamily: "StudyLines,'Syne',sans-serif", fontWeight: 800, fontSize: 20 }}>Support Tickets</h3>
             {tickets.length === 0 ? (
               <Card>
                 <div style={{ color: COLORS.muted, textAlign: "center", padding: "30px 0" }}>
@@ -1187,7 +1168,7 @@ export default function AdminPanel({ adminEmail, onLogout }) {
             <div>
               <h3
                 style={{
-                  fontFamily: "'Syne',sans-serif",
+                  fontFamily: "StudyLines,'Syne',sans-serif",
                   fontWeight: 800,
                   fontSize: 20,
                   display: "flex",
@@ -1237,7 +1218,7 @@ export default function AdminPanel({ adminEmail, onLogout }) {
                     }}
                   >
                     <div>
-                      <div style={{ fontFamily: "'Syne',sans-serif", fontWeight: 700, fontSize: 15 }}>
+                      <div style={{ fontFamily: "StudyLines,'Syne',sans-serif", fontWeight: 700, fontSize: 15 }}>
                         {t.subject}
                       </div>
                       <div style={{ fontSize: 12, color: COLORS.muted, marginTop: 3 }}>
@@ -1322,7 +1303,7 @@ export default function AdminPanel({ adminEmail, onLogout }) {
         {/* ACHIEVEMENTS TAB */}
         {tab === "achievements" && (
           <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-            <h3 style={{ fontFamily: "'Syne',sans-serif", fontWeight: 800, fontSize: 20 }}>
+            <h3 style={{ fontFamily: "StudyLines,'Syne',sans-serif", fontWeight: 800, fontSize: 20 }}>
               🏆 Custom Achievements
             </h3>
 
@@ -1330,7 +1311,7 @@ export default function AdminPanel({ adminEmail, onLogout }) {
             <Card style={{ border: `1px solid ${COLORS.gold}33` }}>
               <div
                 style={{
-                  fontFamily: "'Syne',sans-serif",
+                  fontFamily: "StudyLines,'Syne',sans-serif",
                   fontWeight: 700,
                   fontSize: 15,
                   marginBottom: 16,
@@ -1339,7 +1320,7 @@ export default function AdminPanel({ adminEmail, onLogout }) {
               >
                 + Add New Achievement
               </div>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%, 240px),1fr))", gap: 12 }}>
                 <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                   <label style={{ fontSize: 11, color: COLORS.muted, fontWeight: 600, textTransform: "uppercase" }}>
                     Achievement Name *
@@ -1365,7 +1346,7 @@ export default function AdminPanel({ adminEmail, onLogout }) {
                 </div>
               </div>
               {/* Type toggle + Duration + Priority */}
-              <div style={{ marginTop: 16, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+              <div style={{ marginTop: 16, display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%, 240px),1fr))", gap: 12 }}>
                 <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                   <label style={{ fontSize: 11, color: COLORS.muted, fontWeight: 600, textTransform: "uppercase" }}>
                     Achievement Type
@@ -1385,7 +1366,7 @@ export default function AdminPanel({ adminEmail, onLogout }) {
                           fontWeight: 700,
                           fontSize: 12,
                           cursor: "pointer",
-                          fontFamily: "'Outfit',sans-serif",
+                          fontFamily: "StudyLines,'Outfit',sans-serif",
                           textTransform: "capitalize",
                           transition: "all .18s",
                         }}
@@ -1620,7 +1601,7 @@ export default function AdminPanel({ adminEmail, onLogout }) {
                     fontWeight: 700,
                     fontSize: 13,
                     cursor: achSaving || !achLabel.trim() ? "not-allowed" : "pointer",
-                    fontFamily: "'Outfit',sans-serif",
+                    fontFamily: "StudyLines,'Outfit',sans-serif",
                     display: "flex",
                     alignItems: "center",
                     gap: 7,
@@ -1702,7 +1683,7 @@ export default function AdminPanel({ adminEmail, onLogout }) {
                     ) : (
                       <div style={{ fontSize: 40, marginBottom: 10 }}>{a.icon}</div>
                     )}
-                    <div style={{ fontFamily: "'Syne',sans-serif", fontWeight: 700, fontSize: 14, color: COLORS.gold }}>
+                    <div style={{ fontFamily: "StudyLines,'Syne',sans-serif", fontWeight: 700, fontSize: 14, color: COLORS.gold }}>
                       {a.label}
                     </div>
                     <div style={{ fontSize: 12, color: COLORS.muted, marginTop: 6, lineHeight: 1.5 }}>
@@ -1721,7 +1702,7 @@ export default function AdminPanel({ adminEmail, onLogout }) {
         {/* CONNECT POSTS TAB */}
         {tab === "connect" && (
           <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-            <h3 style={{ fontFamily: "'Syne',sans-serif", fontWeight: 800, fontSize: 20 }}>
+            <h3 style={{ fontFamily: "StudyLines,'Syne',sans-serif", fontWeight: 800, fontSize: 20 }}>
               ZuxterConnect Posts
             </h3>
             {connectPosts.length === 0 ? (
@@ -1763,7 +1744,7 @@ export default function AdminPanel({ adminEmail, onLogout }) {
                         color: COLORS.danger,
                         cursor: "pointer",
                         fontSize: 12,
-                        fontFamily: "'Outfit',sans-serif",
+                        fontFamily: "StudyLines,'Outfit',sans-serif",
                       }}
                     >
                       Delete
@@ -1827,7 +1808,7 @@ export default function AdminPanel({ adminEmail, onLogout }) {
                               color: COLORS.danger,
                               cursor: "pointer",
                               fontSize: 10,
-                              fontFamily: "'Outfit',sans-serif",
+                              fontFamily: "StudyLines,'Outfit',sans-serif",
                               flexShrink: 0,
                               marginLeft: 8,
                             }}
@@ -1848,7 +1829,7 @@ export default function AdminPanel({ adminEmail, onLogout }) {
         {tab === "online" && (
           <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-              <h3 style={{ fontFamily: "'Syne',sans-serif", fontWeight: 800, fontSize: 20 }}>Online Users</h3>
+              <h3 style={{ fontFamily: "StudyLines,'Syne',sans-serif", fontWeight: 800, fontSize: 20 }}>Online Users</h3>
               <button
                 onClick={loadOnline}
                 style={{
@@ -1859,7 +1840,7 @@ export default function AdminPanel({ adminEmail, onLogout }) {
                   color: COLORS.accent,
                   cursor: "pointer",
                   fontSize: 12,
-                  fontFamily: "'Outfit',sans-serif",
+                  fontFamily: "StudyLines,'Outfit',sans-serif",
                 }}
               >
                 ↻ Refresh

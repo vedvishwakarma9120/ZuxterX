@@ -37,7 +37,7 @@ export default function PostShareModal({ post, onClose }) {
       });
       alert("Sent!");
       onClose();
-    } catch {}
+    } catch { alert("Could not share the post. Please retry."); }
     setSending(false);
   }
 
@@ -51,13 +51,13 @@ export default function PostShareModal({ post, onClose }) {
         onClick={(e) => e.stopPropagation()}
       >
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-          <div style={{ fontFamily: "'Syne',sans-serif", fontWeight: 700, fontSize: 18, color: COLORS.text }}>Share Post</div>
+          <div style={{ fontFamily: "StudyLines,'Syne',sans-serif", fontWeight: 700, fontSize: 18, color: COLORS.text }}>Share Post</div>
           <button onClick={onClose} style={{ background: "none", border: "none", color: COLORS.muted, cursor: "pointer", fontSize: 20 }}>×</button>
         </div>
 
         <button
           onClick={() => { navigator.clipboard.writeText(window.location.origin + "/?postId=" + post._id); setCopied(true); setTimeout(() => setCopied(false), 2000); }}
-          style={{ width: "100%", background: COLORS.surface, border: `1px solid ${COLORS.border}`, padding: 12, borderRadius: 10, color: COLORS.text, cursor: "pointer", fontFamily: "'Outfit',sans-serif", fontWeight: 600, display: "flex", justifyContent: "center", alignItems: "center", gap: 8 }}
+          style={{ width: "100%", background: COLORS.surface, border: `1px solid ${COLORS.border}`, padding: 12, borderRadius: 10, color: COLORS.text, cursor: "pointer", fontFamily: "StudyLines,'Outfit',sans-serif", fontWeight: 600, display: "flex", justifyContent: "center", alignItems: "center", gap: 8 }}
         >
           {copied ? "✓ Copied!" : "🔗 Copy Link"}
         </button>
