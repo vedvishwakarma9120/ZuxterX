@@ -5,7 +5,7 @@ export function cacheSet(key, data, ttlMs) {
   _memCache[key] = entry;
   try {
     sessionStorage.setItem("zx_c_" + key, JSON.stringify(entry));
-  } catch {}
+  } catch { /* The in-memory entry remains available. */ }
 }
 
 export function cacheGet(key) {
@@ -17,7 +17,7 @@ export function cacheGet(key) {
         entry = JSON.parse(raw);
         _memCache[key] = entry;
       }
-    } catch {}
+    } catch { /* Unavailable storage or invalid JSON is a cache miss. */ }
   }
   if (!entry) return { data: null, fresh: false };
   const age = Date.now() - entry.ts;
@@ -33,7 +33,7 @@ export function cacheDel(keyPrefix) {
       const k = sessionStorage.key(i);
       if (k && k.startsWith("zx_c_" + keyPrefix)) sessionStorage.removeItem(k);
     }
-  } catch {}
+  } catch { /* The in-memory entries have already been cleared. */ }
 }
 
 export async function cachedFetch(cacheKey, url, opts, ttlMs, onData) {
@@ -49,5 +49,5 @@ export async function cachedFetch(cacheKey, url, opts, ttlMs, onData) {
       cacheSet(cacheKey, data, ttlMs);
       onData(data);
     }
-  } catch {}
+  } catch { /* Keep any cached data delivered before the refresh. */ }
 }

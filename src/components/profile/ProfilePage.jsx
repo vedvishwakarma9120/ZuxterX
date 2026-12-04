@@ -70,7 +70,7 @@ export default function ProfilePage({ user, onUserUpdate, onBack, onLogout }) {
   async function saveProfile() {
     setErr(""); setMsg("");
     if (newPass && newPass !== confPass) { setErr("Passwords do not match."); return; }
-    if (newPass && newPass.length < 6) { setErr("Password must be at least 6 characters."); return; }
+    if (newPass && (newPass.length < 8 || !/[A-Z]/.test(newPass) || !/[a-z]/.test(newPass) || !/[0-9]/.test(newPass))) { setErr("Password must be at least 8 characters with uppercase, lowercase and a number."); return; }
     const body = {};
     if (newName.trim() !== user.name) body.name = newName.trim();
     if (newBio.trim() !== (user.bio || "")) body.bio = newBio.trim();
@@ -86,36 +86,36 @@ export default function ProfilePage({ user, onUserUpdate, onBack, onLogout }) {
       });
       const data = await res.json();
       if (!res.ok) { setErr(data.msg || "Error"); setSaving(false); return; }
-      onUserUpdate({ ...user, name: data.name, email: data.email, bio: body.bio || user.bio, messagePrivacy: body.messagePrivacy || user.messagePrivacy });
+      onUserUpdate({ ...user, name: data.name, email: data.email, bio: body.bio ?? user.bio, messagePrivacy: body.messagePrivacy || user.messagePrivacy });
       setMsg("Profile updated ✓");
       setNewPass(""); setConfPass("");
     } catch { setErr("Server error"); }
     setSaving(false);
   }
 
-  const inputSt = { background: COLORS.surfaceAlt, border: `1px solid ${COLORS.border}`, borderRadius: 10, padding: "11px 14px", color: COLORS.text, fontFamily: "'DM Sans',sans-serif", fontSize: 14, outline: "none", transition: "border .18s", width: "100%" };
+  const inputSt = { background: COLORS.surfaceAlt, border: `1px solid ${COLORS.border}`, borderRadius: 10, padding: "11px 14px", color: COLORS.text, fontFamily: "StudyLines,'DM Sans',sans-serif", fontSize: 14, outline: "none", transition: "border .18s", width: "100%" };
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 20, maxWidth: "100%" }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: 20, overflowWrap: "anywhere" }}>
       {/* Back + title */}
       <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-        <button onClick={onBack} style={{ display: "flex", alignItems: "center", gap: 6, background: COLORS.surfaceAlt, border: `1px solid ${COLORS.border}`, borderRadius: 10, padding: "8px 14px", color: COLORS.muted, cursor: "pointer", fontFamily: "'Outfit',sans-serif", fontSize: 13, fontWeight: 500 }}
+        <button onClick={onBack} style={{ display: "flex", alignItems: "center", gap: 6, background: COLORS.surfaceAlt, border: `1px solid ${COLORS.border}`, borderRadius: 10, padding: "8px 14px", color: COLORS.muted, cursor: "pointer", fontFamily: "StudyLines,'Outfit',sans-serif", fontSize: 13, fontWeight: 500 }}
           onMouseOver={(e) => { e.currentTarget.style.borderColor = COLORS.accent + "55"; e.currentTarget.style.color = COLORS.accent; }}
           onMouseOut={(e) => { e.currentTarget.style.borderColor = COLORS.border; e.currentTarget.style.color = COLORS.muted; }}>
           ← Back
         </button>
         <div>
-          <h2 style={{ fontFamily: "'Syne',sans-serif", fontSize: 26, fontWeight: 800 }}>{user.name}</h2>
+          <h2 style={{ fontFamily: "StudyLines,'Syne',sans-serif", fontSize: 26, fontWeight: 800 }}>{user.name}</h2>
           <p style={{ color: COLORS.muted, marginTop: 2, fontSize: 14 }}>Manage your account, view posts, and update your profile.</p>
         </div>
       </div>
 
       {/* Tabs */}
       <div style={{ display: "flex", gap: 10, marginBottom: 4 }}>
-        <button onClick={() => setCurrentTab("settings")} style={{ flex: 1, padding: "10px", borderRadius: 10, border: `1px solid ${currentTab === "settings" ? COLORS.blue : COLORS.border}`, background: currentTab === "settings" ? COLORS.blue + "22" : "transparent", color: currentTab === "settings" ? COLORS.blue : COLORS.muted, fontFamily: "'Outfit',sans-serif", fontWeight: 700, cursor: "pointer" }}>
+        <button onClick={() => setCurrentTab("settings")} style={{ flex: 1, padding: "10px", borderRadius: 10, border: `1px solid ${currentTab === "settings" ? COLORS.blue : COLORS.border}`, background: currentTab === "settings" ? COLORS.blue + "22" : "transparent", color: currentTab === "settings" ? COLORS.blue : COLORS.muted, fontFamily: "StudyLines,'Outfit',sans-serif", fontWeight: 700, cursor: "pointer" }}>
           ⚙️ Settings
         </button>
-        <button onClick={() => setCurrentTab("posts")} style={{ flex: 1, padding: "10px", borderRadius: 10, border: `1px solid ${currentTab === "posts" ? COLORS.accent : COLORS.border}`, background: currentTab === "posts" ? COLORS.accent + "22" : "transparent", color: currentTab === "posts" ? COLORS.accent : COLORS.muted, fontFamily: "'Outfit',sans-serif", fontWeight: 700, cursor: "pointer" }}>
+        <button onClick={() => setCurrentTab("posts")} style={{ flex: 1, padding: "10px", borderRadius: 10, border: `1px solid ${currentTab === "posts" ? COLORS.accent : COLORS.border}`, background: currentTab === "posts" ? COLORS.accent + "22" : "transparent", color: currentTab === "posts" ? COLORS.accent : COLORS.muted, fontFamily: "StudyLines,'Outfit',sans-serif", fontWeight: 700, cursor: "pointer" }}>
           📝 My Posts
         </button>
       </div>
@@ -141,19 +141,19 @@ export default function ProfilePage({ user, onUserUpdate, onBack, onLogout }) {
                       const already = (p.likes || []).includes(user.id);
                       return { ...p, likes: already ? p.likes.filter((id) => id !== user.id) : [...(p.likes || []), user.id] };
                     }));
-                  } catch {}
+                  } catch { alert("Could not update the like."); }
                 }}
                 onComment={async (text) => {
                   if (!text.trim()) return;
                   try {
                     const res = await fetch(`${BASE_URL}/connect/post/${post._id}/comment`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + window._authToken }, body: JSON.stringify({ text }) });
                     if (res.ok) { const updated = await res.json(); setPosts((prev) => prev.map((p) => p._id === post._id ? { ...p, comments: updated.comments || p.comments } : p)); }
-                  } catch {}
+                  } catch { alert("Could not add the comment."); }
                 }}
                 onFollowToggle={() => {}}
                 onViewProfile={() => {}}
                 onDelete={async (postId) => {
-                  try { await fetch(`${BASE_URL}/connect/post/${postId}`, { method: "DELETE", headers: { Authorization: "Bearer " + window._authToken } }); setPosts((prev) => prev.filter((p) => p._id !== postId)); } catch {}
+                  try { await fetch(`${BASE_URL}/connect/post/${postId}`, { method: "DELETE", headers: { Authorization: "Bearer " + window._authToken } }); setPosts((prev) => prev.filter((p) => p._id !== postId)); } catch { alert("Could not delete the post."); }
                 }}
                 onEdit={(postId, newText) => { setPosts((prev) => prev.map((p) => p._id === postId ? { ...p, text: newText } : p)); }}
               />
@@ -167,16 +167,16 @@ export default function ProfilePage({ user, onUserUpdate, onBack, onLogout }) {
         <>
           {/* Profile card */}
           <Card>
-            <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
+            <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 20 }}>
               <div style={{ position: "relative" }}>
                 <Avatar src={user.avatar} name={user.name} size={80} />
                 <button onClick={() => fileRef.current?.click()} style={{ position: "absolute", bottom: -6, right: -6, width: 26, height: 26, borderRadius: "50%", background: COLORS.accent, border: "2px solid " + COLORS.surface, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", fontSize: 12 }}>✎</button>
                 <input ref={fileRef} type="file" accept="image/*" style={{ display: "none" }} onChange={handleDpChange} />
               </div>
               <div>
-                <div style={{ fontWeight: 700, fontSize: 18, fontFamily: "'Syne',sans-serif" }}>{user.name}</div>
+                <div style={{ fontWeight: 700, fontSize: 18, fontFamily: "StudyLines,'Syne',sans-serif" }}>{user.name}</div>
                 <div style={{ color: COLORS.muted, fontSize: 13, marginTop: 4 }}>{user.email}</div>
-                <button onClick={() => fileRef.current?.click()} disabled={uploading} style={{ marginTop: 10, background: COLORS.accent + "18", border: `1px solid ${COLORS.accent}44`, borderRadius: 8, padding: "6px 14px", color: COLORS.accent, fontFamily: "'Outfit',sans-serif", fontWeight: 600, fontSize: 12, cursor: uploading ? "not-allowed" : "pointer", opacity: uploading ? .6 : 1 }}>
+                <button onClick={() => fileRef.current?.click()} disabled={uploading} style={{ marginTop: 10, background: COLORS.accent + "18", border: `1px solid ${COLORS.accent}44`, borderRadius: 8, padding: "6px 14px", color: COLORS.accent, fontFamily: "StudyLines,'Outfit',sans-serif", fontWeight: 600, fontSize: 12, cursor: uploading ? "not-allowed" : "pointer", opacity: uploading ? .6 : 1 }}>
                   {uploading ? "Uploading…" : "📷 Change Photo"}
                 </button>
               </div>
@@ -185,7 +185,7 @@ export default function ProfilePage({ user, onUserUpdate, onBack, onLogout }) {
 
           {/* Settings menu list */}
           <Card>
-            <div style={{ fontFamily: "'Syne',sans-serif", fontWeight: 700, color: COLORS.muted, textTransform: "uppercase", letterSpacing: "0.08em", fontSize: 11, marginBottom: 14 }}>Settings</div>
+            <div style={{ fontFamily: "StudyLines,'Syne',sans-serif", fontWeight: 700, color: COLORS.muted, textTransform: "uppercase", letterSpacing: "0.08em", fontSize: 11, marginBottom: 14 }}>Settings</div>
             <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
               {[
                 { id: "account", icon: "👤", label: "Account Details", sub: "Name, bio, email" },
@@ -200,7 +200,7 @@ export default function ProfilePage({ user, onUserUpdate, onBack, onLogout }) {
                   onMouseOut={(e) => (e.currentTarget.style.background = "transparent")}>
                   <span style={{ fontSize: 22, width: 32, textAlign: "center" }}>{item.icon}</span>
                   <div style={{ flex: 1 }}>
-                    <div style={{ fontFamily: "'Outfit',sans-serif", fontWeight: 600, fontSize: 14, color: COLORS.text }}>{item.label}</div>
+                    <div style={{ fontFamily: "StudyLines,'Outfit',sans-serif", fontWeight: 600, fontSize: 14, color: COLORS.text }}>{item.label}</div>
                     <div style={{ fontSize: 12, color: COLORS.muted, marginTop: 2 }}>{item.sub}</div>
                   </div>
                   <span style={{ fontSize: 16, color: COLORS.muted }}>›</span>
@@ -224,7 +224,7 @@ export default function ProfilePage({ user, onUserUpdate, onBack, onLogout }) {
               <div style={{ width: "min(380px, 96vw)", background: COLORS.surface, borderLeft: `1px solid ${COLORS.border}`, height: "100%", overflowY: "auto", display: "flex", flexDirection: "column", animation: "slideInRight .25s ease" }}
                 onClick={(e) => e.stopPropagation()}>
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "18px 20px", borderBottom: `1px solid ${COLORS.border}` }}>
-                  <div style={{ fontFamily: "'Syne',sans-serif", fontWeight: 800, fontSize: 18 }}>
+                  <div style={{ fontFamily: "StudyLines,'Syne',sans-serif", fontWeight: 800, fontSize: 18 }}>
                     {drawerOpen === "account" && "👤 Account Details"}
                     {drawerOpen === "password" && "🔑 Change Password"}
                     {drawerOpen === "security" && "🛡️ Security & Privacy"}
@@ -278,7 +278,7 @@ export default function ProfilePage({ user, onUserUpdate, onBack, onLogout }) {
                     <>
                       <div style={{ background: COLORS.surfaceAlt, border: `1px solid ${COLORS.border}`, borderRadius: 14, overflow: "hidden" }}>
                         <div style={{ padding: "14px 16px", borderBottom: `1px solid ${COLORS.border}` }}>
-                          <div style={{ fontWeight: 700, fontSize: 14, fontFamily: "'Syne',sans-serif", marginBottom: 4 }}>💬 Who can message me?</div>
+                          <div style={{ fontWeight: 700, fontSize: 14, fontFamily: "StudyLines,'Syne',sans-serif", marginBottom: 4 }}>💬 Who can message me?</div>
                           <div style={{ fontSize: 12, color: COLORS.muted }}>Control who can send you direct messages</div>
                         </div>
                         {[
@@ -311,7 +311,7 @@ export default function ProfilePage({ user, onUserUpdate, onBack, onLogout }) {
                       {[{ label: "XP", val: user.xp || 0, icon: "⭐" }, { label: "Streak", val: user.streak || 0, icon: "🔥" }, { label: "Max Streak", val: user.maxStreak || 0, icon: "⚡" }, { label: "Badges", val: (user.badges || []).length, icon: "🏅" }, { label: "Plans", val: user.plans || 0, icon: "🗓" }].map((s) => (
                         <div key={s.label} style={{ textAlign: "center", background: COLORS.surfaceAlt, border: `1px solid ${COLORS.border}`, borderRadius: 14, padding: "20px 24px", flex: "1 1 120px" }}>
                           <div style={{ fontSize: 28 }}>{s.icon}</div>
-                          <div style={{ fontFamily: "'Syne',sans-serif", fontWeight: 800, fontSize: 26, color: COLORS.accent, marginTop: 6 }}>{s.val}</div>
+                          <div style={{ fontFamily: "StudyLines,'Syne',sans-serif", fontWeight: 800, fontSize: 26, color: COLORS.accent, marginTop: 6 }}>{s.val}</div>
                           <div style={{ fontSize: 12, color: COLORS.muted, marginTop: 4 }}>{s.label}</div>
                         </div>
                       ))}
@@ -323,7 +323,7 @@ export default function ProfilePage({ user, onUserUpdate, onBack, onLogout }) {
                     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
                       <div style={{ background: COLORS.surfaceAlt, border: `1px solid ${COLORS.border}`, borderRadius: 14, overflow: "hidden" }}>
                         <div style={{ padding: "14px 16px", borderBottom: `1px solid ${COLORS.border}` }}>
-                          <div style={{ fontWeight: 700, fontSize: 14, fontFamily: "'Syne',sans-serif", marginBottom: 4 }}>🌗 Theme Mode</div>
+                          <div style={{ fontWeight: 700, fontSize: 14, fontFamily: "StudyLines,'Syne',sans-serif", marginBottom: 4 }}>🌗 Theme Mode</div>
                           <div style={{ fontSize: 12, color: COLORS.muted }}>Choose your preferred appearance.</div>
                         </div>
                         {[
@@ -336,7 +336,7 @@ export default function ProfilePage({ user, onUserUpdate, onBack, onLogout }) {
                             onMouseOut={(e) => (e.currentTarget.style.background = theme === opt.val ? COLORS.accent + "0f" : "transparent")}>
                             <span style={{ fontSize: 24, width: 32, textAlign: "center" }}>{opt.icon}</span>
                             <div style={{ flex: 1 }}>
-                              <div style={{ fontWeight: 600, fontSize: 14, color: theme === opt.val ? COLORS.accent : COLORS.text, fontFamily: "'Outfit',sans-serif" }}>{opt.label}</div>
+                              <div style={{ fontWeight: 600, fontSize: 14, color: theme === opt.val ? COLORS.accent : COLORS.text, fontFamily: "StudyLines,'Outfit',sans-serif" }}>{opt.label}</div>
                               <div style={{ fontSize: 12, color: COLORS.muted, marginTop: 2 }}>{opt.desc}</div>
                             </div>
                             <div style={{ width: 44, height: 24, borderRadius: 12, background: theme === opt.val ? COLORS.accent : COLORS.border, position: "relative", transition: "background .25s", flexShrink: 0 }}>

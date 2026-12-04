@@ -10,6 +10,7 @@ export async function callAI(userMsg) {
     body: JSON.stringify({ prompt: userMsg }),
   });
   const data = await res.json();
+  if (!res.ok) throw new Error(data.msg || data.response || "Could not generate an answer.");
   return data.response;
 }
 

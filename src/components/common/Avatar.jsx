@@ -35,7 +35,7 @@ export default function Avatar({ src, name, size = 34, onClick, style = {} }) {
         fontSize: size * 0.44,
         fontWeight: 700,
         color: COLORS.accent,
-        fontFamily: "'Syne',sans-serif",
+        fontFamily: "StudyLines,'Syne',sans-serif",
         flexShrink: 0,
         border: `2px solid ${COLORS.accent}33`,
         cursor: onClick ? "pointer" : "default",

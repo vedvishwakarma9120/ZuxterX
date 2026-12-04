@@ -33,7 +33,7 @@ export default function UserProfileView({ userId, currentUser, onBack, onFollow,
           return { ...p, likes: already ? p.likes.filter((id) => id !== currentUser.id) : [...(p.likes || []), currentUser.id] };
         })
       );
-    } catch {}
+    } catch { alert("Could not update the like."); }
   }
 
   async function handleComment(postId, text) {
@@ -48,7 +48,7 @@ export default function UserProfileView({ userId, currentUser, onBack, onFollow,
         const updated = await res.json();
         setPosts((prev) => prev.map((p) => p._id === postId ? { ...p, comments: updated.comments || p.comments } : p));
       }
-    } catch {}
+    } catch { alert("Could not add the comment."); }
   }
 
   if (loading) return <div style={{ color: COLORS.muted, padding: 40, textAlign: "center" }}>Loading profile…</div>;
@@ -58,20 +58,20 @@ export default function UserProfileView({ userId, currentUser, onBack, onFollow,
   const isOwn = userId === currentUser.id;
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 20, maxWidth: "100%" }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: 20, overflowWrap: "anywhere" }}>
       <button
         onClick={onBack}
-        style={{ alignSelf: "flex-start", display: "flex", alignItems: "center", gap: 6, background: COLORS.surfaceAlt, border: `1px solid ${COLORS.border}`, borderRadius: 10, padding: "8px 14px", color: COLORS.muted, cursor: "pointer", fontFamily: "'Outfit',sans-serif", fontSize: 13, fontWeight: 500 }}
+        style={{ alignSelf: "flex-start", display: "flex", alignItems: "center", gap: 6, background: COLORS.surfaceAlt, border: `1px solid ${COLORS.border}`, borderRadius: 10, padding: "8px 14px", color: COLORS.muted, cursor: "pointer", fontFamily: "StudyLines,'Outfit',sans-serif", fontSize: 13, fontWeight: 500 }}
       >
         ← Back to Feed
       </button>
 
       <Card>
-        <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
+        <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 20 }}>
           <Avatar src={profile.avatar} name={profile.name} size={80} />
-          <div style={{ flex: 1 }}>
+          <div style={{ flex: "1 1 180px", minWidth: 0 }}>
             <div style={{ display: "flex", gap: 10, alignItems: "flex-start", flexDirection: "column" }}>
-              <div style={{ fontFamily: "'Syne',sans-serif", fontWeight: 800, fontSize: 22 }}>{profile.name}</div>
+              <div style={{ fontFamily: "StudyLines,'Syne',sans-serif", fontWeight: 800, fontSize: 22 }}>{profile.name}</div>
               {(profile.badges || []).length > 0 && (
                 <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
                   {(profile.badges || []).map((b) => {
@@ -90,7 +90,7 @@ export default function UserProfileView({ userId, currentUser, onBack, onFollow,
                 if (!specials.length) return null;
                 const top = specials.reduce((a, b) => (b.priority || 0) > (a.priority || 0) ? b : a, specials[0]);
                 return (
-                  <div title={top.label} style={{ display: "inline-flex", alignItems: "center", gap: 4, background: "rgba(255,255,255,0.07)", border: "1px solid rgba(255,255,255,0.15)", borderRadius: 20, padding: "2px 10px", fontSize: 11, fontWeight: 600, color: "#f5c518", fontFamily: "'Outfit',sans-serif" }}>
+                  <div title={top.label} style={{ display: "inline-flex", alignItems: "center", gap: 4, background: "rgba(255,255,255,0.07)", border: "1px solid rgba(255,255,255,0.15)", borderRadius: 20, padding: "2px 10px", fontSize: 11, fontWeight: 600, color: "#f5c518", fontFamily: "StudyLines,'Outfit',sans-serif" }}>
                     {top.image ? <img src={top.image} alt={top.label} style={{ width: 14, height: 14, borderRadius: 3, objectFit: "cover" }} /> : <span style={{ fontSize: 13 }}>{top.icon}</span>}
                     {top.label}
                   </div>
@@ -99,14 +99,14 @@ export default function UserProfileView({ userId, currentUser, onBack, onFollow,
             </div>
             {profile.bio && <div style={{ color: COLORS.text, fontSize: 14, marginTop: 4, lineHeight: 1.5 }}>{profile.bio}</div>}
             <div style={{ color: COLORS.muted, fontSize: 13, marginTop: 4 }}>{profile.email}</div>
-            <div style={{ display: "flex", gap: 20, marginTop: 10 }}>
+            <div style={{ display: "flex", gap: 20, flexWrap: "wrap", marginTop: 10 }}>
               {[
                 { label: "Followers", val: (profile.followers || []).length },
                 { label: "Following", val: (profile.following || []).length },
                 { label: "XP", val: profile.xp || 0 },
               ].map((s) => (
                 <div key={s.label} style={{ textAlign: "center" }}>
-                  <div style={{ fontWeight: 800, fontSize: 18, color: COLORS.accent, fontFamily: "'Syne',sans-serif" }}>{s.val}</div>
+                  <div style={{ fontWeight: 800, fontSize: 18, color: COLORS.accent, fontFamily: "StudyLines,'Syne',sans-serif" }}>{s.val}</div>
                   <div style={{ fontSize: 11, color: COLORS.muted }}>{s.label}</div>
                 </div>
               ))}
@@ -117,13 +117,13 @@ export default function UserProfileView({ userId, currentUser, onBack, onFollow,
               <button
                 className="connect-btn"
                 onClick={() => onFollow(userId)}
-                style={{ background: isFollowing ? COLORS.surfaceAlt : COLORS.blue, border: `1px solid ${isFollowing ? COLORS.border : COLORS.blue}`, borderRadius: 10, padding: "9px 20px", color: isFollowing ? COLORS.muted : "#000", cursor: "pointer", fontFamily: "'Outfit',sans-serif", fontWeight: 700, fontSize: 14 }}
+                style={{ background: isFollowing ? COLORS.surfaceAlt : COLORS.blue, border: `1px solid ${isFollowing ? COLORS.border : COLORS.blue}`, borderRadius: 10, padding: "9px 20px", color: isFollowing ? COLORS.muted : "#000", cursor: "pointer", fontFamily: "StudyLines,'Outfit',sans-serif", fontWeight: 700, fontSize: 14 }}
               >
                 {isFollowing ? "Unfollow" : "+ Follow"}
               </button>
               <button
                 onClick={() => onMessage(userId)}
-                style={{ background: COLORS.accent + "18", border: `1px solid ${COLORS.accent}55`, borderRadius: 10, padding: "9px 20px", color: COLORS.accent, cursor: "pointer", fontFamily: "'Outfit',sans-serif", fontWeight: 700, fontSize: 14 }}
+                style={{ background: COLORS.accent + "18", border: `1px solid ${COLORS.accent}55`, borderRadius: 10, padding: "9px 20px", color: COLORS.accent, cursor: "pointer", fontFamily: "StudyLines,'Outfit',sans-serif", fontWeight: 700, fontSize: 14 }}
               >
                 💬 Message
               </button>
@@ -132,7 +132,7 @@ export default function UserProfileView({ userId, currentUser, onBack, onFollow,
         </div>
       </Card>
 
-      <div style={{ fontFamily: "'Syne',sans-serif", fontWeight: 700, fontSize: 16, color: COLORS.muted }}>Posts ({posts.length})</div>
+      <div style={{ fontFamily: "StudyLines,'Syne',sans-serif", fontWeight: 700, fontSize: 16, color: COLORS.muted }}>Posts ({posts.length})</div>
       {posts.length === 0 ? (
         <Card><div style={{ textAlign: "center", color: COLORS.muted, padding: "20px 0" }}>No posts yet.</div></Card>
       ) : (

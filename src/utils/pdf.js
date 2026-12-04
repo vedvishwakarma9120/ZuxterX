@@ -9,7 +9,7 @@ export function downloadPDF(text, title) {
       html += "<br/>";
       continue;
     }
-    if (/^\d+[\.\)]/.test(trimmed)) {
+    if (/^\d+[.)]/.test(trimmed)) {
       html += `<p style="font-weight:900;font-size:16px;color:#000;margin:16px 0 6px;text-align:left;"><strong>${trimmed}</strong></p>`;
     } else if (/^[A-Z][^a-z]{0,5}:/.test(trimmed) || (trimmed.endsWith(":") && trimmed.length < 60)) {
       html += `<p style="font-weight:800;font-size:14px;margin:12px 0 4px;text-align:left;"><strong>${trimmed}</strong></p>`;
@@ -22,7 +22,7 @@ export function downloadPDF(text, title) {
 
   const el = document.createElement("div");
   el.innerHTML = `
-    <div style="position:relative;font-family:Arial,sans-serif;padding:30px 36px;color:#000;line-height:1.7;text-align:left;">
+    <div style="position:relative;font-family:StudyLines,Arial,sans-serif;padding:30px 36px;color:#000;line-height:1.7;text-align:left;">
       <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-30deg);font-size:60px;color:rgba(0,0,0,0.04);font-weight:900;pointer-events:none;white-space:nowrap;">ZuxterX</div>
       <div style="position:absolute;top:15px;right:25px;font-size:14px;font-weight:700;color:#000;">ZuxterX</div>
       <h2 style="text-align:left;margin-bottom:25px;font-size:24px;font-weight:900;color:#000;border-bottom:2px solid #000;padding-bottom:10px;">${title}</h2>

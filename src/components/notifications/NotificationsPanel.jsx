@@ -1,7 +1,9 @@
+import { timeAgo, useCurrentTime } from "../../utils/time";
 import React, { useState, useEffect } from "react";
 import { COLORS, BASE_URL } from "../../config/constants";
 
-export default function NotificationsPanel({ user, onClose, onNavigate }) {
+export default function NotificationsPanel({ onClose, onNavigate }) {
+  const now = useCurrentTime();
   const [notifs, setNotifs] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -16,22 +18,12 @@ export default function NotificationsPanel({ user, onClose, onNavigate }) {
           method: "POST",
           headers: { Authorization: "Bearer " + window._authToken },
         });
-      } catch {}
+      } catch { /* Keep the latest available notification list. */ }
       setLoading(false);
     }
     load();
   }, []);
 
-  function timeAgo(ts) {
-    if (!ts) return "";
-    const diff = Date.now() - new Date(ts).getTime();
-    const m = Math.floor(diff / 60000);
-    if (m < 1) return "just now";
-    if (m < 60) return `${m}m ago`;
-    const h = Math.floor(m / 60);
-    if (h < 24) return `${h}h ago`;
-    return `${Math.floor(h / 24)}d ago`;
-  }
 
   function notifIcon(type) {
     if (type === "follow") return { icon: "👤", color: COLORS.blue };
@@ -57,7 +49,7 @@ export default function NotificationsPanel({ user, onClose, onNavigate }) {
       }}
     >
       <div style={{ padding: "14px 16px", borderBottom: `1px solid ${COLORS.border}`, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <div style={{ fontFamily: "'Syne',sans-serif", fontWeight: 700, fontSize: 15 }}>🔔 Notifications</div>
+        <div style={{ fontFamily: "StudyLines,'Syne',sans-serif", fontWeight: 700, fontSize: 15 }}>🔔 Notifications</div>
         <button onClick={onClose} style={{ background: "none", border: "none", color: COLORS.muted, cursor: "pointer", fontSize: 18 }}>✕</button>
       </div>
       {loading ? (
@@ -80,7 +72,7 @@ export default function NotificationsPanel({ user, onClose, onNavigate }) {
               </div>
               <div style={{ flex: 1 }}>
                 <div style={{ fontSize: 13, color: COLORS.text, lineHeight: 1.5 }}>{n.message}</div>
-                <div style={{ fontSize: 11, color: COLORS.muted, marginTop: 3 }}>{timeAgo(n.createdAt)}</div>
+                <div style={{ fontSize: 11, color: COLORS.muted, marginTop: 3 }}>{timeAgo(n.createdAt, now)}</div>
               </div>
               {!n.seen && <div style={{ width: 8, height: 8, borderRadius: "50%", background: COLORS.accent, flexShrink: 0, marginTop: 6 }} />}
             </div>

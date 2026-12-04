@@ -1,16 +1,17 @@
+import { timeAgo, useCurrentTime } from "../../utils/time";
 import React, { useState, useEffect, useRef } from "react";
-import { COLORS } from "../../config/constants";
+import { BASE_URL, COLORS } from "../../config/constants";
 import Avatar from "../common/Avatar";
 
-import { BASE_URL } from "../../config/constants";
 
 export default function MessagingPage({ user, openWithId = null, onBack }) {
+  const now = useCurrentTime();
   const [inbox, setInbox] = useState([]);
-  const [activeChat, setActiveChat] = useState(null);
+  const [activeChat, setActiveChat] = useState(() => openWithId ? { otherId: openWithId, otherName: "", otherAvatar: null } : null);
   const [messages, setMessages] = useState([]);
   const [msgText, setMsgText] = useState("");
   const [sending, setSending] = useState(false);
-  const [loadingMsgs, setLoadingMsgs] = useState(false);
+  const [loadingMsgs, setLoadingMsgs] = useState(Boolean(openWithId));
   const [searchUser, setSearchUser] = useState("");
   const [searchResults, setSearchResults] = useState([]);
   const [openMsgMenu, setOpenMsgMenu] = useState(null);
@@ -56,25 +57,44 @@ export default function MessagingPage({ user, openWithId = null, onBack }) {
     try {
       const res = await fetch(`${BASE_URL}/msg/inbox`, { headers: { Authorization: "Bearer " + window._authToken } });
       if (res.ok) setInbox(await res.json());
-    } catch {}
+    } catch { /* Keep the existing inbox during a failed refresh. */ }
   }
 
-  async function openChat(otherId, otherName, otherAvatar) {
+  function openChat(otherId, otherName, otherAvatar) {
+    if (otherId === activeChat?.otherId) return;
     setActiveChat({ otherId, otherName: otherName || "", otherAvatar });
+    setMessages([]);
     setLoadingMsgs(true);
-    try {
-      if (!otherName) {
-        const userRes = await fetch(`${BASE_URL}/connect/user/${otherId}`, { headers: { Authorization: "Bearer " + window._authToken } });
-        if (userRes.ok) {
-          const userData = await userRes.json();
-          setActiveChat({ otherId, otherName: userData.name || "User", otherAvatar: userData.avatar });
-        }
-      }
-      const res = await fetch(`${BASE_URL}/msg/conversation/${otherId}`, { headers: { Authorization: "Bearer " + window._authToken } });
-      if (res.ok) setMessages(await res.json());
-    } catch {}
-    setLoadingMsgs(false);
   }
+
+  const chatId = activeChat?.otherId;
+  useEffect(() => {
+    if (!chatId) return;
+    const controller = new AbortController();
+    const options = { headers: { Authorization: "Bearer " + window._authToken }, signal: controller.signal };
+    async function load() {
+      try {
+        if (chatId === openWithId) {
+          const response = await fetch(BASE_URL + "/connect/user/" + chatId, options);
+          if (response.ok) {
+            const profile = await response.json();
+            if (!controller.signal.aborted) setActiveChat({ otherId: chatId, otherName: profile.name || "User", otherAvatar: profile.avatar });
+          }
+        }
+        const response = await fetch(BASE_URL + "/msg/conversation/" + chatId, options);
+        if (response.ok) {
+          const data = await response.json();
+          if (!controller.signal.aborted) setMessages(data);
+        }
+      } catch (error) {
+        if (!controller.signal.aborted) console.warn("Could not load conversation", error);
+      } finally {
+        if (!controller.signal.aborted) setLoadingMsgs(false);
+      }
+    }
+    load();
+    return () => controller.abort();
+  }, [chatId, openWithId]);
 
   async function sendMsg() {
     if (!msgText.trim() || !activeChat) return;
@@ -84,7 +104,7 @@ export default function MessagingPage({ user, openWithId = null, onBack }) {
 
     // Optimistic update
     const tempMsg = {
-      _id: "temp_" + Date.now(),
+      _id: "temp_" + new Date().getTime(),
       fromId: user.id,
       toId: activeChat.otherId,
       fromName: user.name,
@@ -97,15 +117,18 @@ export default function MessagingPage({ user, openWithId = null, onBack }) {
     setMessages((prev) => [...prev, tempMsg]);
 
     try {
-      await fetch(`${BASE_URL}/msg/send`, {
+      const sent = await fetch(`${BASE_URL}/msg/send`, {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: "Bearer " + window._authToken },
         body: JSON.stringify({ toId: activeChat.otherId, text }),
       });
-      const res = await fetch(`${BASE_URL}/msg/conversation/${activeChat.otherId}`, { headers: { Authorization: "Bearer " + window._authToken } });
-      if (res.ok) setMessages(await res.json());
+      if (!sent.ok) throw new Error("Send failed");
       loadInbox();
-    } catch {}
+    } catch {
+      setMessages(prev => prev.filter(m => m._id !== tempMsg._id));
+      setMsgText(draft => draft || text);
+      alert("Could not confirm delivery. Check the conversation before retrying.");
+    }
     setSending(false);
   }
 
@@ -119,7 +142,7 @@ export default function MessagingPage({ user, openWithId = null, onBack }) {
       try {
         const res = await fetch(`${BASE_URL}/msg/conversation/${activeChat.otherId}`, { headers: { Authorization: "Bearer " + window._authToken } });
         if (res.ok) { const data = await res.json(); setMessages(data); }
-      } catch {}
+      } catch { /* The next poll retries the conversation. */ }
     }, 4000);
     return () => clearInterval(pollRef.current);
   }, [activeChat]);
@@ -128,30 +151,24 @@ export default function MessagingPage({ user, openWithId = null, onBack }) {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  useEffect(() => {
-    if (openWithId) openChat(openWithId, "", null);
-  }, [openWithId]);
 
-  function timeAgo(ts) {
-    if (!ts) return "";
-    const diff = Date.now() - new Date(ts).getTime();
-    const m = Math.floor(diff / 60000);
-    if (m < 1) return "just now";
-    if (m < 60) return `${m}m`;
-    const h = Math.floor(m / 60);
-    if (h < 24) return `${h}h`;
-    return new Date(ts).toLocaleDateString();
-  }
 
   async function searchUsers(q) {
     if (!q.trim()) { setSearchResults([]); return; }
     try {
       const res = await fetch(`${BASE_URL}/connect/search?q=${encodeURIComponent(q)}`, { headers: { Authorization: "Bearer " + window._authToken } });
       if (res.ok) setSearchResults(await res.json());
-    } catch {}
+    } catch { setSearchResults([]); }
   }
 
-  const isMobile = window.innerWidth <= 640;
+  const [isMobile, setIsMobile] = useState(() => window.matchMedia("(max-width: 640px)").matches);
+  useEffect(() => {
+    const query = window.matchMedia("(max-width: 640px)");
+    const update = () => setIsMobile(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
   const showList = !isMobile || !activeChat;
   const showChat = !isMobile || !!activeChat;
 
@@ -160,7 +177,7 @@ export default function MessagingPage({ user, openWithId = null, onBack }) {
       {onBack && (
         <button
           onClick={onBack}
-          style={{ alignSelf: "flex-start", display: "flex", alignItems: "center", gap: 6, background: COLORS.surfaceAlt, border: `1px solid ${COLORS.border}`, borderRadius: 10, padding: "8px 14px", color: COLORS.muted, cursor: "pointer", fontFamily: "'Outfit',sans-serif", fontSize: 13, fontWeight: 500 }}
+          style={{ alignSelf: "flex-start", display: "flex", alignItems: "center", gap: 6, background: COLORS.surfaceAlt, border: `1px solid ${COLORS.border}`, borderRadius: 10, padding: "8px 14px", color: COLORS.muted, cursor: "pointer", fontFamily: "StudyLines,'Outfit',sans-serif", fontSize: 13, fontWeight: 500 }}
           onMouseOver={(e) => { e.currentTarget.style.borderColor = COLORS.accent + "55"; e.currentTarget.style.color = COLORS.accent; }}
           onMouseOut={(e) => { e.currentTarget.style.borderColor = COLORS.border; e.currentTarget.style.color = COLORS.muted; }}
         >
@@ -168,13 +185,13 @@ export default function MessagingPage({ user, openWithId = null, onBack }) {
         </button>
       )}
 
-      <div style={{ display: "flex", height: onBack ? "calc(100vh - 100px)" : "calc(100vh - 48px)", maxHeight: 700, background: COLORS.surface, borderRadius: 16, border: `1px solid ${COLORS.border}`, overflow: "hidden" }}>
+      <div style={{ display: "flex", height: onBack ? "calc(100dvh - var(--page-insets) - 52px)" : "calc(100dvh - var(--page-insets))", maxHeight: 700, background: COLORS.surface, borderRadius: 16, border: `1px solid ${COLORS.border}`, overflow: "hidden" }}>
 
         {/* LEFT — Inbox list */}
         {showList && (
           <div style={{ width: isMobile ? "100%" : 280, borderRight: isMobile ? "none" : `1px solid ${COLORS.border}`, display: "flex", flexDirection: "column" }}>
             <div style={{ padding: "16px 14px", borderBottom: `1px solid ${COLORS.border}` }}>
-              <div style={{ fontFamily: "'Syne',sans-serif", fontWeight: 800, fontSize: 17, marginBottom: 10 }}>💬 Messages</div>
+              <div style={{ fontFamily: "StudyLines,'Syne',sans-serif", fontWeight: 800, fontSize: 17, marginBottom: 10 }}>💬 Messages</div>
               <input
                 value={searchUser}
                 onChange={(e) => { setSearchUser(e.target.value); searchUsers(e.target.value); }}
@@ -231,7 +248,7 @@ export default function MessagingPage({ user, openWithId = null, onBack }) {
                           <div style={{ flex: 1, overflow: "hidden" }}>
                             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                               <span style={{ fontWeight: thread.unread > 0 ? 700 : 500, fontSize: 13, color: thread.unread > 0 ? COLORS.text : COLORS.muted }}>{thread.otherName}</span>
-                              <span style={{ fontSize: 10, color: COLORS.muted }}>{timeAgo(thread.lastTime)}</span>
+                              <span style={{ fontSize: 10, color: COLORS.muted }}>{timeAgo(thread.lastTime, now, true)}</span>
                             </div>
                             <div style={{ fontSize: 12, color: COLORS.muted, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", marginTop: 2 }}>
                               {thread.isMine ? "You: " : ""}{thread.lastText}
@@ -248,7 +265,7 @@ export default function MessagingPage({ user, openWithId = null, onBack }) {
                               <div style={{ position: "absolute", right: 0, top: "110%", background: COLORS.surface, border: `1px solid ${COLORS.border}`, borderRadius: 10, minWidth: 190, zIndex: 200, boxShadow: "0 8px 24px rgba(0,0,0,0.5)", overflow: "hidden" }}>
                                 <button
                                   onClick={() => { setOpenMsgMenu(null); if (window.confirm("Yeh chat sirf aapke liye delete hogi. Dusre user ko abhi bhi dikhegi.")) deleteConversation(thread.otherId); }}
-                                  style={{ width: "100%", padding: "11px 16px", background: "none", border: "none", color: COLORS.danger, cursor: "pointer", textAlign: "left", fontSize: 13, fontFamily: "'DM Sans',sans-serif", fontWeight: 600, display: "flex", alignItems: "center", gap: 8 }}
+                                  style={{ width: "100%", padding: "11px 16px", background: "none", border: "none", color: COLORS.danger, cursor: "pointer", textAlign: "left", fontSize: 13, fontFamily: "StudyLines,'DM Sans',sans-serif", fontWeight: 600, display: "flex", alignItems: "center", gap: 8 }}
                                   onMouseOver={(e) => (e.currentTarget.style.background = COLORS.danger + "15")}
                                   onMouseOut={(e) => (e.currentTarget.style.background = "none")}
                                 >🗑 Delete Chat</button>
@@ -268,7 +285,7 @@ export default function MessagingPage({ user, openWithId = null, onBack }) {
         {/* RIGHT — Chat window */}
         {showChat && (
           activeChat ? (
-            <div style={{ flex: 1, display: "flex", flexDirection: "column" }}>
+            <div style={{ minWidth: 0, flex: 1, display: "flex", flexDirection: "column" }}>
               {/* Chat header */}
               <div style={{ padding: "12px 16px", borderBottom: `1px solid ${COLORS.border}`, display: "flex", alignItems: "center", gap: 12 }}>
                 {isMobile && (
@@ -276,7 +293,7 @@ export default function MessagingPage({ user, openWithId = null, onBack }) {
                 )}
                 <Avatar src={activeChat.otherAvatar} name={activeChat.otherName} size={36} />
                 <div style={{ flex: 1 }}>
-                  <div style={{ fontWeight: 700, fontSize: 14, fontFamily: "'Syne',sans-serif" }}>{activeChat.otherName || "Loading…"}</div>
+                  <div style={{ fontWeight: 700, fontSize: 14, fontFamily: "StudyLines,'Syne',sans-serif" }}>{activeChat.otherName || "Loading…"}</div>
                   <div style={{ fontSize: 11, color: COLORS.accent }}>🔒 End-to-end encrypted</div>
                 </div>
                 {/* 3-dot header menu */}
@@ -290,7 +307,7 @@ export default function MessagingPage({ user, openWithId = null, onBack }) {
                     <div style={{ position: "absolute", right: 0, top: "110%", background: COLORS.surface, border: `1px solid ${COLORS.border}`, borderRadius: 10, minWidth: 180, zIndex: 99, boxShadow: "0 8px 24px rgba(0,0,0,0.4)", overflow: "hidden" }}>
                       <button
                         onClick={() => { if (window.confirm("Yeh chat sirf aapke liye delete hogi. Dusre user ko abhi bhi dikhegi.")) { deleteConversation(activeChat.otherId); setOpenMsgMenu(null); } }}
-                        style={{ width: "100%", padding: "11px 16px", background: "none", border: "none", color: COLORS.danger, cursor: "pointer", textAlign: "left", fontSize: 13, fontFamily: "'DM Sans',sans-serif", fontWeight: 600, display: "flex", alignItems: "center", gap: 8 }}
+                        style={{ width: "100%", padding: "11px 16px", background: "none", border: "none", color: COLORS.danger, cursor: "pointer", textAlign: "left", fontSize: 13, fontFamily: "StudyLines,'DM Sans',sans-serif", fontWeight: 600, display: "flex", alignItems: "center", gap: 8 }}
                         onMouseOver={(e) => (e.currentTarget.style.background = COLORS.danger + "15")}
                         onMouseOut={(e) => (e.currentTarget.style.background = "none")}
                       >🗑 Delete Chat (my side only)</button>
@@ -318,7 +335,7 @@ export default function MessagingPage({ user, openWithId = null, onBack }) {
                         >
                           {!isMe && <Avatar src={m.fromAvatar} name={m.fromName} size={28} />}
                           <div style={{ maxWidth: "70%", display: "flex", flexDirection: "column", alignItems: isMe ? "flex-end" : "flex-start", gap: 2 }}>
-                            <div style={{ background: isMe ? COLORS.accent : COLORS.surfaceAlt, color: isMe ? "#000" : COLORS.text, borderRadius: isMe ? "16px 16px 4px 16px" : "16px 16px 16px 4px", padding: "9px 14px", fontSize: 14, lineHeight: 1.5, fontFamily: "'DM Sans',sans-serif", wordBreak: "break-word" }}>
+                            <div style={{ background: isMe ? COLORS.accent : COLORS.surfaceAlt, color: isMe ? "#000" : COLORS.text, borderRadius: isMe ? "16px 16px 4px 16px" : "16px 16px 16px 4px", padding: "9px 14px", fontSize: 14, lineHeight: 1.5, fontFamily: "StudyLines,'DM Sans',sans-serif", wordBreak: "break-word" }}>
                               {m.type === "post_share" ? (
                                 <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                                   <div style={{ fontWeight: 600, fontSize: 12, opacity: 0.8 }}>Shared a post</div>
@@ -331,7 +348,7 @@ export default function MessagingPage({ user, openWithId = null, onBack }) {
                               ) : m.text}
                             </div>
                             <div style={{ fontSize: 10, color: COLORS.muted, display: "flex", alignItems: "center", gap: 4 }}>
-                              {timeAgo(m.createdAt)}
+                              {timeAgo(m.createdAt, now, true)}
                               {isMe && <span style={{ color: m.seen ? COLORS.blue : COLORS.muted }}>{m.seen ? "✓✓" : "✓"}</span>}
                             </div>
                           </div>
@@ -347,14 +364,14 @@ export default function MessagingPage({ user, openWithId = null, onBack }) {
                                 {isMe && (
                                   <button
                                     onClick={() => { if (window.confirm("Unsend this message? It will be removed for everyone.")) unsendMessage(m._id); }}
-                                    style={{ width: "100%", padding: "10px 14px", background: "none", border: "none", color: COLORS.danger, cursor: "pointer", textAlign: "left", fontSize: 13, fontFamily: "'DM Sans',sans-serif", fontWeight: 600, display: "flex", alignItems: "center", gap: 8, borderBottom: `1px solid ${COLORS.border}` }}
+                                    style={{ width: "100%", padding: "10px 14px", background: "none", border: "none", color: COLORS.danger, cursor: "pointer", textAlign: "left", fontSize: 13, fontFamily: "StudyLines,'DM Sans',sans-serif", fontWeight: 600, display: "flex", alignItems: "center", gap: 8, borderBottom: `1px solid ${COLORS.border}` }}
                                     onMouseOver={(e) => (e.currentTarget.style.background = COLORS.danger + "15")}
                                     onMouseOut={(e) => (e.currentTarget.style.background = "none")}
                                   >↩ Unsend (everyone)</button>
                                 )}
                                 <button
                                   onClick={() => deleteMessage(m._id)}
-                                  style={{ width: "100%", padding: "10px 14px", background: "none", border: "none", color: COLORS.muted, cursor: "pointer", textAlign: "left", fontSize: 13, fontFamily: "'DM Sans',sans-serif", fontWeight: 500, display: "flex", alignItems: "center", gap: 8 }}
+                                  style={{ width: "100%", padding: "10px 14px", background: "none", border: "none", color: COLORS.muted, cursor: "pointer", textAlign: "left", fontSize: 13, fontFamily: "StudyLines,'DM Sans',sans-serif", fontWeight: 500, display: "flex", alignItems: "center", gap: 8 }}
                                   onMouseOver={(e) => (e.currentTarget.style.background = COLORS.surfaceAlt)}
                                   onMouseOut={(e) => (e.currentTarget.style.background = "none")}
                                 >🗑 Delete (my side only)</button>
@@ -378,7 +395,7 @@ export default function MessagingPage({ user, openWithId = null, onBack }) {
                   onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMsg(); } }}
                   placeholder="Message… (Enter to send)"
                   rows={1}
-                  style={{ flex: 1, background: COLORS.surfaceAlt, border: `1px solid ${COLORS.border}`, borderRadius: 20, padding: "10px 16px", color: COLORS.text, fontSize: 14, outline: "none", resize: "none", fontFamily: "'DM Sans',sans-serif", lineHeight: 1.5, maxHeight: 100, overflowY: "auto" }}
+                  style={{ flex: 1, background: COLORS.surfaceAlt, border: `1px solid ${COLORS.border}`, borderRadius: 20, padding: "10px 16px", color: COLORS.text, fontSize: 14, outline: "none", resize: "none", fontFamily: "StudyLines,'DM Sans',sans-serif", lineHeight: 1.5, maxHeight: 100, overflowY: "auto" }}
                   onFocus={(e) => (e.target.style.borderColor = COLORS.accent)}
                   onBlur={(e) => (e.target.style.borderColor = COLORS.border)}
                 />
@@ -394,7 +411,7 @@ export default function MessagingPage({ user, openWithId = null, onBack }) {
           ) : (
             <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", flexDirection: "column", gap: 12, color: COLORS.muted }}>
               <div style={{ fontSize: 48 }}>💬</div>
-              <div style={{ fontFamily: "'Syne',sans-serif", fontSize: 18, fontWeight: 700 }}>Your Messages</div>
+              <div style={{ fontFamily: "StudyLines,'Syne',sans-serif", fontSize: 18, fontWeight: 700 }}>Your Messages</div>
               <div style={{ fontSize: 13 }}>Select a conversation to start chatting</div>
             </div>
           )

@@ -5,7 +5,7 @@ import Btn from "../common/Btn";
 import { cachedFetch, cacheDel } from "../../utils/cache";
 
 
-export default function SupportPage({ user }) {
+export default function SupportPage() {
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
   const [category, setCategory] = useState("bug");
@@ -52,20 +52,20 @@ export default function SupportPage({ user }) {
   const statusColor = { open: COLORS.gold, in_progress: COLORS.blue, resolved: COLORS.accent, closed: COLORS.muted };
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 20, maxWidth: "100%" }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
       <div>
-        <h2 style={{ fontFamily: "'Syne',sans-serif", fontSize: 26, fontWeight: 800 }}>🎫 Support</h2>
+        <h2 style={{ fontFamily: "StudyLines,'Syne',sans-serif", fontSize: 26, fontWeight: 800 }}>🎫 Support</h2>
         <p style={{ color: COLORS.muted, marginTop: 4, fontSize: 14 }}>Report a bug or request a feature. We'll get back to you soon.</p>
       </div>
 
       <Card glow>
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-          <div style={{ fontFamily: "'Syne',sans-serif", fontWeight: 700, fontSize: 15 }}>Submit a Ticket</div>
+          <div style={{ fontFamily: "StudyLines,'Syne',sans-serif", fontWeight: 700, fontSize: 15 }}>Submit a Ticket</div>
 
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             {categories.map((c) => (
               <button key={c.id} onClick={() => setCategory(c.id)}
-                style={{ padding: "7px 14px", borderRadius: 8, border: `1px solid ${category === c.id ? COLORS.pink + "77" : COLORS.border}`, background: category === c.id ? COLORS.pink + "18" : "transparent", color: category === c.id ? COLORS.pink : COLORS.muted, cursor: "pointer", fontFamily: "'Outfit',sans-serif", fontSize: 12, fontWeight: 600 }}>
+                style={{ padding: "7px 14px", borderRadius: 8, border: `1px solid ${category === c.id ? COLORS.pink + "77" : COLORS.border}`, background: category === c.id ? COLORS.pink + "18" : "transparent", color: category === c.id ? COLORS.pink : COLORS.muted, cursor: "pointer", fontFamily: "StudyLines,'Outfit',sans-serif", fontSize: 12, fontWeight: 600 }}>
                 {c.label}
               </button>
             ))}
@@ -74,7 +74,7 @@ export default function SupportPage({ user }) {
           <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
             <label style={{ fontSize: 11, color: COLORS.muted, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase" }}>Subject</label>
             <input value={subject} onChange={(e) => setSubject(e.target.value)} placeholder="Brief summary of the issue…"
-              style={{ background: COLORS.surfaceAlt, border: `1px solid ${COLORS.border}`, borderRadius: 10, padding: "11px 14px", color: COLORS.text, fontFamily: "'DM Sans',sans-serif", fontSize: 14, outline: "none" }}
+              style={{ background: COLORS.surfaceAlt, border: `1px solid ${COLORS.border}`, borderRadius: 10, padding: "11px 14px", color: COLORS.text, fontFamily: "StudyLines,'DM Sans',sans-serif", fontSize: 14, outline: "none" }}
               onFocus={(e) => (e.target.style.borderColor = COLORS.pink)}
               onBlur={(e) => (e.target.style.borderColor = COLORS.border)} />
           </div>
@@ -82,7 +82,7 @@ export default function SupportPage({ user }) {
           <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
             <label style={{ fontSize: 11, color: COLORS.muted, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase" }}>Description</label>
             <textarea value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Describe the issue in detail…" rows={5}
-              style={{ background: COLORS.surfaceAlt, border: `1px solid ${COLORS.border}`, borderRadius: 10, padding: "11px 14px", color: COLORS.text, fontFamily: "'DM Sans',sans-serif", fontSize: 14, outline: "none", resize: "vertical" }}
+              style={{ background: COLORS.surfaceAlt, border: `1px solid ${COLORS.border}`, borderRadius: 10, padding: "11px 14px", color: COLORS.text, fontFamily: "StudyLines,'DM Sans',sans-serif", fontSize: 14, outline: "none", resize: "vertical" }}
               onFocus={(e) => (e.target.style.borderColor = COLORS.pink)}
               onBlur={(e) => (e.target.style.borderColor = COLORS.border)} />
           </div>
@@ -98,7 +98,7 @@ export default function SupportPage({ user }) {
 
       {myTickets.length > 0 && (
         <Card>
-          <div style={{ fontFamily: "'Syne',sans-serif", fontWeight: 700, fontSize: 15, marginBottom: 16 }}>Your Tickets</div>
+          <div style={{ fontFamily: "StudyLines,'Syne',sans-serif", fontWeight: 700, fontSize: 15, marginBottom: 16 }}>Your Tickets</div>
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             {myTickets.map((t) => (
               <div key={t._id} style={{ padding: "12px 14px", background: COLORS.surfaceAlt, borderRadius: 10, border: `1px solid ${COLORS.border}` }}>

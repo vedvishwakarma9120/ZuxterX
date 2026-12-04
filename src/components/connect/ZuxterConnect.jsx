@@ -6,7 +6,7 @@ import Btn from "../common/Btn";
 import PostCard from "./PostCard";
 import MessagingPage from "../messaging/MessagingPage";
 import UserProfileView from "./UserProfileView";
-import { cacheGet, cacheDel, cachedFetch } from "../../utils/cache";
+import { cacheDel, cachedFetch } from "../../utils/cache";
 
 import { BASE_URL } from "../../config/constants";
 
@@ -29,18 +29,22 @@ export default function ZuxterConnect({ user, onUserUpdate }) {
   const [msgTarget, setMsgTarget] = useState(null);
 
   useEffect(() => {
-    if (!searchQuery.trim()) { setSearchResults([]); return; }
+    if (!searchQuery.trim()) return;
+    let current = true;
     const id = setTimeout(async () => {
       setIsSearching(true);
       try {
         const res = await fetch(`${BASE_URL}/connect/search?q=${encodeURIComponent(searchQuery)}`, {
           headers: { Authorization: "Bearer " + window._authToken },
         });
-        if (res.ok) setSearchResults(await res.json());
-      } catch {}
-      setIsSearching(false);
+        const results = res.ok ? await res.json() : [];
+        if (current) setSearchResults(results);
+      } catch {
+        if (current) setSearchResults([]);
+      }
+      if (current) setIsSearching(false);
     }, 300);
-    return () => clearTimeout(id);
+    return () => { current = false; clearTimeout(id); };
   }, [searchQuery]);
 
   async function loadPosts(skipCache) {
@@ -88,7 +92,7 @@ export default function ZuxterConnect({ user, onUserUpdate }) {
         method: "POST",
         headers: { Authorization: "Bearer " + window._authToken },
       });
-    } catch {}
+    } catch { await loadPosts(true); }
   }
 
   async function addComment(postId, text) {
@@ -103,7 +107,7 @@ export default function ZuxterConnect({ user, onUserUpdate }) {
         const updated = await res.json();
         setPosts((prev) => prev.map((p) => p._id === postId ? { ...p, comments: updated.comments || p.comments } : p));
       }
-    } catch {}
+    } catch { alert("Could not add the comment."); }
   }
 
   async function toggleFollow(targetId) {
@@ -114,7 +118,7 @@ export default function ZuxterConnect({ user, onUserUpdate }) {
       });
       const data = await res.json();
       if (res.ok) onUserUpdate({ ...user, following: data.following, followers: data.followers });
-    } catch {}
+    } catch { alert("Could not update following."); }
   }
 
   async function deletePost(postId) {
@@ -124,7 +128,7 @@ export default function ZuxterConnect({ user, onUserUpdate }) {
         headers: { Authorization: "Bearer " + window._authToken },
       });
       await loadPosts(true);
-    } catch {}
+    } catch { alert("Could not delete the post."); }
   }
 
   function editPost(postId, newText) {
@@ -143,7 +147,7 @@ export default function ZuxterConnect({ user, onUserUpdate }) {
   }
 
   if (msgTarget) {
-    return <MessagingPage user={user} openWithId={msgTarget} onBack={() => setMsgTarget(null)} />;
+    return <MessagingPage key={msgTarget} user={user} openWithId={msgTarget} onBack={() => setMsgTarget(null)} />;
   }
   if (viewProfile) {
     return (
@@ -158,11 +162,11 @@ export default function ZuxterConnect({ user, onUserUpdate }) {
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 20, maxWidth: "100%" }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
       {/* Header */}
       <div className="connect-header" style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
         <div>
-          <h2 style={{ fontFamily: "'Syne',sans-serif", fontSize: 26, fontWeight: 800 }}>
+          <h2 style={{ fontFamily: "StudyLines,'Syne',sans-serif", fontSize: 26, fontWeight: 800 }}>
             Zuxter<span style={{ color: COLORS.blue }}>Connect</span>
           </h2>
           <p style={{ color: COLORS.muted, marginTop: 4, fontSize: 14 }}>Connect with fellow students. Share ideas, progress & more.</p>
@@ -179,9 +183,9 @@ export default function ZuxterConnect({ user, onUserUpdate }) {
       <div style={{ position: "relative", zIndex: 10 }}>
         <input
           value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
+          onChange={(e) => { setIsSearching(true); setSearchQuery(e.target.value); }}
           placeholder="Search people by name..."
-          style={{ width: "100%", background: COLORS.surfaceAlt, border: `1px solid ${COLORS.border}`, borderRadius: 10, padding: "12px 16px", color: COLORS.text, fontFamily: "'DM Sans',sans-serif", fontSize: 14, outline: "none", boxSizing: "border-box" }}
+          style={{ width: "100%", background: COLORS.surfaceAlt, border: `1px solid ${COLORS.border}`, borderRadius: 10, padding: "12px 16px", color: COLORS.text, fontFamily: "StudyLines,'DM Sans',sans-serif", fontSize: 14, outline: "none", boxSizing: "border-box" }}
           onFocus={(e) => (e.target.style.borderColor = COLORS.blue)}
           onBlur={(e) => (e.target.style.borderColor = COLORS.border)}
         />
@@ -211,11 +215,11 @@ export default function ZuxterConnect({ user, onUserUpdate }) {
       {/* Tabs */}
       <div style={{ display: "flex", gap: 10, marginBottom: 4 }}>
         <button onClick={() => setCurrentTab("feed")}
-          style={{ flex: 1, padding: "10px", borderRadius: 10, border: `1px solid ${currentTab === "feed" ? COLORS.blue : COLORS.border}`, background: currentTab === "feed" ? COLORS.blue + "22" : "transparent", color: currentTab === "feed" ? COLORS.blue : COLORS.muted, fontFamily: "'Outfit',sans-serif", fontWeight: 700, cursor: "pointer" }}>
+          style={{ flex: 1, padding: "10px", borderRadius: 10, border: `1px solid ${currentTab === "feed" ? COLORS.blue : COLORS.border}`, background: currentTab === "feed" ? COLORS.blue + "22" : "transparent", color: currentTab === "feed" ? COLORS.blue : COLORS.muted, fontFamily: "StudyLines,'Outfit',sans-serif", fontWeight: 700, cursor: "pointer" }}>
           📰 Feed
         </button>
         <button onClick={() => setCurrentTab("post")}
-          style={{ flex: 1, padding: "10px", borderRadius: 10, border: `1px solid ${currentTab === "post" ? COLORS.accent : COLORS.border}`, background: currentTab === "post" ? COLORS.accent + "22" : "transparent", color: currentTab === "post" ? COLORS.accent : COLORS.muted, fontFamily: "'Outfit',sans-serif", fontWeight: 700, cursor: "pointer" }}>
+          style={{ flex: 1, padding: "10px", borderRadius: 10, border: `1px solid ${currentTab === "post" ? COLORS.accent : COLORS.border}`, background: currentTab === "post" ? COLORS.accent + "22" : "transparent", color: currentTab === "post" ? COLORS.accent : COLORS.muted, fontFamily: "StudyLines,'Outfit',sans-serif", fontWeight: 700, cursor: "pointer" }}>
           ✨ Create Post
         </button>
       </div>
@@ -231,7 +235,7 @@ export default function ZuxterConnect({ user, onUserUpdate }) {
                 onChange={(e) => setPostText(e.target.value)}
                 placeholder="Share something with the community…"
                 rows={3}
-                style={{ background: COLORS.surfaceAlt, border: `1px solid ${COLORS.border}`, borderRadius: 10, padding: "11px 14px", color: COLORS.text, fontFamily: "'DM Sans',sans-serif", fontSize: 14, outline: "none", resize: "none", width: "100%" }}
+                style={{ background: COLORS.surfaceAlt, border: `1px solid ${COLORS.border}`, borderRadius: 10, padding: "11px 14px", color: COLORS.text, fontFamily: "StudyLines,'DM Sans',sans-serif", fontSize: 14, outline: "none", resize: "none", width: "100%" }}
                 onFocus={(e) => (e.target.style.borderColor = COLORS.blue)}
                 onBlur={(e) => (e.target.style.borderColor = COLORS.border)}
               />
@@ -244,7 +248,7 @@ export default function ZuxterConnect({ user, onUserUpdate }) {
               {postErr && <div style={{ color: COLORS.danger, fontSize: 13 }}>⚠ {postErr}</div>}
               <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
                 <input ref={fileRef} type="file" accept="image/*" style={{ display: "none" }} onChange={handleImagePick} />
-                <button onClick={() => fileRef.current?.click()} style={{ background: COLORS.surfaceAlt, border: `1px solid ${COLORS.border}`, borderRadius: 8, padding: "7px 14px", color: COLORS.muted, cursor: "pointer", fontSize: 13, fontFamily: "'Outfit',sans-serif", display: "flex", alignItems: "center", gap: 6 }}>
+                <button onClick={() => fileRef.current?.click()} style={{ background: COLORS.surfaceAlt, border: `1px solid ${COLORS.border}`, borderRadius: 8, padding: "7px 14px", color: COLORS.muted, cursor: "pointer", fontSize: 13, fontFamily: "StudyLines,'Outfit',sans-serif", display: "flex", alignItems: "center", gap: 6 }}>
                   📷 Photo
                 </button>
                 <Btn onClick={submitPost} disabled={posting || (!postText.trim() && !postImg)} style={{ background: COLORS.blue, color: "#000", padding: "8px 20px" }}>
