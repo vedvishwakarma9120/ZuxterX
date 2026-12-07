@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 110" width="560" height="110">
+  <defs>
+    <linearGradient id="ice" x2=".4" y2="1">
+      <stop stop-color="#fff"/><stop offset="1" stop-color="#97c4da"/>
+    </linearGradient>
+    <g id="igloo">
+      <path d="M0 0a40 40 0 0 1 80 0Z" fill="url(#ice)"/>
+      <path d="M3-13h74M11-26h58M24-26v13m28-13v13M15-13V0m24-13V0m27-13V0" fill="none" stroke="#92b6cb"/>
+      <path d="M48 0a15 17 0 0 1 30 0" fill="#d7eff8"/><path d="M54 0a9 12 0 0 1 18 0" fill="#355673"/>
+    </g>
+    <g id="house">
+      <path fill="#54738b" d="M0 0v-29l16-14 16 14V0Z"/>
+      <path fill="#edfaff" d="m-4-29 20-19 20 19-5 2-15-13L1-27Z"/>
+      <path fill="#ffd792" d="M5-22h6v7H5zm16 0h6v7h-6z"/>
+    </g>
+  </defs>
+  <g opacity=".84">
+    <use href="#house" transform="translate(28 96) scale(.8)"/><use href="#house" transform="translate(58 96)"/>
+    <use href="#house" transform="translate(264 96) scale(.8)"/><use href="#house" transform="translate(292 96) scale(1.25)"/>
+    <use href="#house" transform="translate(334 96)"/><use href="#house" transform="translate(372 96) scale(.7)"/>
+  </g>
+  <path fill="#bedde8" d="M0 93q70-14 140 0t140 0 140 0 140 0v17H0Z"/>
+  <use href="#igloo" transform="translate(135 100)"/><use href="#igloo" transform="translate(440 96) scale(.75)"/>
+  <g transform="translate(93 94)">
+    <path d="m-9-26-18-11m36 11 19-16" fill="none" stroke="#815f52" stroke-width="3"/>
+    <ellipse cy="-12" rx="18" ry="17" fill="url(#ice)"/><circle cy="-37" r="12" fill="url(#ice)"/>
+    <path d="M-15-46h30v-4H8v-10H-8v10h-7Z" fill="#32455b"/>
+    <path d="M-10-30q9 4 20 0v5l-5 1 5 11-5 2-6-13-9-1Z" fill="#c8514e"/>
+    <g fill="#273a4c"><circle cx="-4" cy="-40" r="1.5"/><circle cx="4" cy="-40" r="1.5"/><circle cy="-17" r="2"/><circle cy="-10" r="2"/></g>
+    <path d="m0-37 11 2-11 2Z" fill="#eb9447"/>
+  </g>
+</svg>

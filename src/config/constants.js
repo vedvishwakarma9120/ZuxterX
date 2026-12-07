@@ -17,7 +17,8 @@ export const LIGHT_COLORS = {
 const _savedTheme = typeof localStorage !== "undefined" ? localStorage.getItem("zx_theme") || "dark" : "dark";
 export const COLORS = { ...(_savedTheme === "light" ? LIGHT_COLORS : DARK_COLORS) };
 
-export const BASE_URL =
+export const BASE_URL = import.meta.env.DEV && window.location.hostname === "127.0.0.1"
+  ? "/dev-backend" :
   typeof window !== "undefined" && window.location.hostname === "localhost"
     ? "http://localhost:5000"
     : (import.meta.env.VITE_API_BASE_URL || "https://zuxter-backend.onrender.com").replace(/\/+$/, "");

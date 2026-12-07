@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weather preview</title>
+<link rel="stylesheet" href="weather.css">
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; grid-template-columns: repeat(3, 1fr); color: white; background: #203b38; font-family: system-ui; }
+  section { position: relative; isolation: isolate; display: grid; place-items: center; }
+  .wthrsys-layer { z-index: -1; }
+  @media (max-width: 650px) { body { grid-template-columns: 1fr; } }
+</style>
+<section><div class="wthrsys-layer" data-weather="summer" aria-hidden="true"></div><h2>Summer</h2></section>
+<section><div class="wthrsys-layer" data-weather="winter" aria-hidden="true"></div><h2>Winter</h2></section>
+<section><div class="wthrsys-layer" data-weather="rain" aria-hidden="true"></div><h2>Rain</h2></section>
+</html>

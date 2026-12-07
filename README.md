@@ -1,102 +1,102 @@
-﻿# ZuxterX
+# ZuxterX
 
-ZuxterX students ke liye ek open-source study app hai. Koi bhi ise apne system par chala sakta hai. Isme syllabus se study plan banana, practice questions nikalna, notes summarize karna aur doosre students se connect karna ek hi account se hota hai. Local setup mein React aur Flask tumhare computer par chalte hain. Login aur database ke liye apna Supabase project chahiye, aur AI tools ke liye Groq API key.
+ZuxterX is an open-source study app that students can run on their own computers. With one account, you can turn a syllabus into a study plan, generate practice questions, summarize notes, and connect with other students. React and Flask run locally. You need a Supabase project for sign-in and database storage, and a Groq API key for the AI study tools.
 
-[Apne system par setup](#local-setup) · [Feature guide](#feature-guide) · [Project guide / white paper (PDF)](NOTES/ZuxterX-Project-Guide.pdf)
+[Local setup](#local-setup) · [Feature guide](#feature-guide) · [Project guide / white paper (PDF)](NOTES/ZuxterX-Project-Guide.pdf)
 
 ## Feature guide
 
-Sign Up par naam, email aur password do. Confirmation email ka link kholo, phir sign in karo. Desktop par sidebar se tool chuno. Mobile par kuch labels chhote hain, jaise **Plan**, **Connect**, **Badges** aur **Rank**.
+On the **Sign Up** screen, enter your name, email, and password. Open the link in your confirmation email, then sign in. On desktop, select a tool from the sidebar. On mobile, some labels are shorter, including **Plan**, **Connect**, **Badges**, and **Rank**.
 
-| Kya karna hai | Kahan aur kaise |
+| Task | How to do it |
 | --- | --- |
-| Exam ki taiyari plan karni hai | **Study Planner** mein syllabus paste karo, available days chuno aur generate karo. Saat din ke physics revision ke liye chapters ki list aur 7 days se shuru karo. |
-| Practice karni hai | **Questions** mein topic ya syllabus do aur beginner, advanced ya mixed difficulty chuno. App us input se practice questions banata hai. |
-| Notes chhote karne hain | **AI Summary** mein chapter ka text paste karo, style chuno aur generate karo. Teeno study tools ke result ko **Copy** ya **PDF** se save kar sakte ho. |
-| Kisi student ko dhoondhna hai | **ZuxterConnect → Search people by name...** mein naam likho. Result chuno, profile aur posts dekho, phir **Follow** karo. |
-| Class ke saath kuch share karna hai | **ZuxterConnect → Feed** mein text ya image post karo. Kisi post par comment karo ya share control se recipient chuno. Shared post uski chat mein jaati hai. |
-| Private baat karni hai | **Messages** mein conversation kholo. Recipient ki privacy setting tay karti hai kaun message bhej sakta hai. Apni setting, bio aur avatar **Profile** mein badlo. |
-| Progress dekhni hai | **Achievements** mein badges aur challenges dekho. **Leaderboard** stored XP ke hisaab se top 10 dikhata hai. **Notifications** mein recent alerts milte hain. |
-| Madad chahiye | **Support** mein ticket bhejo. Signed-in users **My Tickets** mein status aur reply dekh sakte hain. Login screen se guest ticket bhi bhej sakte ho. |
+| Plan exam preparation | In **Study Planner**, paste your syllabus, select the number of days available, and generate a plan. For a week of physics revision, enter your chapter list and select 7 days. |
+| Generate practice questions | In **Questions**, enter a topic or syllabus and choose beginner, advanced, or mixed difficulty. |
+| Summarize notes | In **AI Summary**, paste the chapter text, choose a style, and generate a summary. All three study tools let you copy the result with **Copy** or download it with **PDF**. |
+| Find a student | In **ZuxterConnect**, enter a name in **Search people by name...**. Select a result to view the student's profile and posts, then select **Follow**. |
+| Share with classmates | In the **ZuxterConnect** feed, post text or an image. To share an existing post, use its share control and choose a recipient. The post appears in their chat. You can also comment on posts. |
+| Send a private message | Open a conversation in **Messages**. The recipient's privacy settings determine who can message them. Update your own settings, bio, and avatar in **Profile**. |
+| Track progress | View badges and challenges in **Achievements**. The **Leaderboard** shows the top 10 students by recorded XP. Recent alerts appear in **Notifications**. |
+| Get help | Submit a ticket through **Support**. When signed in, you can check its status and read replies in **My Tickets**. Guests can submit a ticket from the login screen. |
 
-## White paper ke graphs
+## White paper diagrams
 
-Ye diagrams project guide ke pages 2–8 mein diye gaye workflows ko dikhate hain. XP chart mein har block **5 XP** hai.
+These diagrams show the workflows described on pages 2–8 of the project guide.
 
-### Account aur data ka raasta
+### Accounts and data flow
 
 ```mermaid
 flowchart LR
-    Browser[React browser app] -->|Signup aur login| Auth[Supabase Auth]
+    Browser[React browser app] -->|Sign up or sign in| Auth[Supabase Auth]
     Auth -->|Session| Browser
-    Browser -->|Access token ke saath request| API[Flask]
-    API -->|Token verify| Auth
-    API -->|Profiles, posts, chats aur tickets| DB[(PostgreSQL)]
+    Browser -->|Request with access token| API[Flask]
+    API -->|Verify token| Auth
+    API -->|Profiles, posts, chats, and tickets| DB[(PostgreSQL)]
     API -->|Study prompt| Groq[Groq]
     API -->|Support reply email| Brevo[Brevo]
 ```
 
-Signup ke waqt database trigger student ki profile banata hai. Sign in hone par browser Flask se wahi profile load karta hai.
+A database trigger creates the student's profile at sign-up. When the student signs in, the browser loads that profile through Flask.
 
-### Study result se progress tak
+### Study results and progress tracking
 
 ```mermaid
 flowchart TD
-    Input[Syllabus ya notes] --> Tool[Plan, Questions ya Summary]
-    Tool --> AI[Flask ke through Groq]
-    AI --> Result[Browser mein result]
-    Result --> Save[Copy ya PDF download]
-    Result --> Activity[Alag activity request]
-    Activity --> Profile[XP, streak aur badge update]
+    Input[Syllabus or notes] --> Tool[Plan, Questions, or Summary]
+    Tool --> AI[Groq via Flask]
+    AI --> Result[Result in browser]
+    Result --> Save[Copy or download PDF]
+    Result --> Activity[Separate activity request]
+    Activity --> Profile[Update XP, streak, and badges]
     Profile --> Rank[Leaderboard]
 ```
 
-| Save hui activity | XP | Har block 5 XP |
+| Recorded activity | XP | Each block represents 5 XP |
 | --- | ---: | --- |
 | Study plan | 20 | ████ |
 | Question set | 15 | ███ |
 | Summary | 10 | ██ |
 
-Teeno activities ek hi din ek-ek baar save hone par **45 XP** aur **ek active day** milta hai. Agar result dikh gaya lekin XP nahi badha, activity request ka status check karo.
+Recording each activity once on the same day earns **45 XP** and counts as **one active day**. If a result appears but your XP stays the same, check the status of the activity request.
 
-### Community aur support
+### Community and support
 
 ```mermaid
 flowchart LR
-    Search[Naam search karo] --> Person[Student profile]
+    Search[Search by name] --> Person[Student profile]
     Person --> Follow[Follow]
     Feed[Connect feed] --> Post[Post]
-    Post --> Reply[Like ya comment]
-    Post --> Share[Recipient ko share]
+    Post --> Reply[Like or comment]
+    Post --> Share[Share with a recipient]
     Share --> Chat[Direct message]
-    Ticket[Member ya guest ticket] --> Admin[Admin queue]
-    Admin --> Status[Saved reply aur status]
-    Admin --> Email[Brevo se email]
+    Ticket[Member or guest ticket] --> Admin[Admin queue]
+    Admin --> Status[Saved reply and ticket status]
+    Admin --> Email[Email via Brevo]
 ```
 
 ## Local setup
 
-Git, Python 3.11+ aur Node.js 22.12+ with npm se shuru karo. Neeche ke commands repository ke us folder mein chalao jahan `package.json` aur `app.py` dono hain.
+Install Git, Python 3.11 or later, and Node.js 22.12 or later with npm. Clone the repository, then run the setup commands from the directory containing both `package.json` and `app.py`.
 
 ```sh
 git clone https://github.com/vedvishwakarma9120/ZuxterX.git
 cd ZuxterX
 ```
 
-### 1. Apna database aur email login taiyar karo
+### 1. Set up the database and email sign-in
 
-1. Fresh Supabase project ke SQL Editor mein neeche ka command chalao. Placeholder ki jagah apna unique database password rakho.
-   
+1. In the SQL Editor of a new Supabase project, run the following command. Replace the placeholder with a strong, unique database password.
+
    ```sql
    CREATE ROLE zuxterx_app LOGIN PASSWORD 'REPLACE_WITH_A_STRONG_PASSWORD';
    ```
 
-2. Usi project mein [backend/schema.sql](backend/schema.sql) ek baar run karo. Ye tables, restricted role ke grants aur signup par profile banane wala trigger install karta hai. Pehla account is step ke baad banao.
-3. Supabase Auth mein email/password sign-in aur email confirmation enable karo. Local development ke liye Site URL aur allowed redirect URLs mein `http://localhost:5173` configure karo. Signup aur password recovery emails ke liye Auth SMTP settings mein apne provider ke credentials, verified sender email aur sender name **ZuxterX** do.
+2. Run [backend/schema.sql](backend/schema.sql) once in the same project. It creates the tables, grants permissions to the restricted role, and installs the trigger that creates a profile at sign-up. Create your first account after this step.
+3. In Supabase Auth, enable email/password sign-in and email confirmation. For local development, set the Site URL to `http://localhost:5173` and add it to the allowed redirect URLs. For sign-up and password recovery emails, enter your provider credentials and verified sender email in the Auth SMTP settings. Set the sender name to **ZuxterX**.
 
-### 2. Environment configure karo
+### 2. Configure the environment
 
-Repository root mein `.env` banao. Apne Supabase project ki URL, publishable key aur **session pooler** connection details use karo. Pooler username mein restricted role aur project reference dono rakho. Password mein URL-special characters hon to connection string mein unhe percent-encode karo.
+Create a `.env` file in the repository root. Use your Supabase project URL, publishable key, and **session pooler** connection details. Include both the restricted role name and the project reference in the pooler username. Percent-encode any URL-special characters in the password when building the connection string.
 
 ```dotenv
 DATABASE_URL=postgresql://zuxterx_app.PROJECT_REF:ENCODED_PASSWORD@SESSION_POOLER_HOST:5432/postgres?sslmode=require
@@ -106,17 +106,17 @@ VITE_SUPABASE_URL=https://PROJECT_REF.supabase.co
 VITE_SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLISHABLE_KEY
 ```
 
-In features ke liye isi file mein relevant values add karo. Database password, admin password aur provider keys server par rakho. Browser bundle mein sirf public values ko `VITE_` prefix do.
+Add the variables for the features you use to the same file. Keep the database password, admin password, and provider keys on the server. Use the `VITE_` prefix only for public values included in the browser bundle.
 
 | Feature | Server variables |
 | --- | --- |
 | AI study tools | `GROQ_API_KEY` |
-| Admin login, moderation aur ticket management | `ADMIN_EMAILS` (comma-separated), `ADMIN_PASSWORD` |
-| Support reply ki email delivery | `BREVO_API_KEY`, `BREVO_SENDER_EMAIL` (verified sender) |
+| Admin login, moderation, and ticket management | `ADMIN_EMAILS` (comma-separated), `ADMIN_PASSWORD` |
+| Support reply emails | `BREVO_API_KEY`, `BREVO_SENDER_EMAIL` (verified sender) |
 
-### 3. Backend aur frontend chalao
+### 3. Start the backend and frontend
 
-Pehla terminal, Windows PowerShell se:
+On Windows, start the backend in a PowerShell terminal.
 
 ```powershell
 py -3 -m venv .venv
@@ -124,7 +124,7 @@ py -3 -m venv .venv
 .\.venv\Scripts\python.exe app.py
 ```
 
-macOS ya Linux par pehle terminal ke equivalent commands:
+On macOS or Linux, start the backend with these commands.
 
 ```sh
 python3 -m venv .venv
@@ -132,31 +132,31 @@ python3 -m venv .venv
 .venv/bin/python app.py
 ```
 
-Doosra terminal bhi repository root mein kholo:
+Open a second terminal in the repository root and start the frontend.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Browser mein [local app](http://localhost:5173) kholo. [Flask health check](http://localhost:5000/) se database connectivity check karo. Pehli end-to-end check ke liye signup confirm karo, **Study Planner** se ek chhota plan banao aur **Achievements** mein **First Plan** dekho.
+Open the [local app](http://localhost:5173) in your browser. Use the [Flask health check](http://localhost:5000/) to verify database connectivity. To test the full workflow, confirm your account, generate a short plan in **Study Planner**, and check **Achievements** for the **First Plan** badge.
 
-### Agar kuch atak jaye
+### Troubleshooting
 
-| Symptom | Kahan check karein |
+| Symptom | What to check |
 | --- | --- |
-| Signup email ya recovery link kaam nahi karta | Supabase Auth ki SMTP settings, spam folder aur redirect URL dekho. |
-| Login ke baad profile load nahi hoti | Flask terminal dekho. Dono apps ka Supabase project same hona chahiye. Database role, schema aur signup trigger check karo. |
-| AI tool 503 deta hai | Flask ki `GROQ_API_KEY` check karo aur backend restart karo. |
-| Ticket mein reply hai, email nahi aayi | Brevo sender verification aur Flask delivery logs dekho. Ticket save aur email delivery alag steps hain. |
+| The sign-up email or recovery link does not work | Check your spam folder, the Supabase Auth SMTP settings, and the redirect URL. |
+| The profile does not load after sign-in | Check the Flask terminal. Verify that the frontend and backend use the same Supabase project, then check the database role, schema, and sign-up trigger. |
+| An AI tool returns HTTP 503 | Check the Flask server's `GROQ_API_KEY` and restart the backend. |
+| A ticket shows a reply, but the email has not arrived | Check sender verification in Brevo and the Flask delivery logs. Saving the reply and delivering the email are separate steps. |
 
-## Code mein kahan dekhein
+## Code reference
 
-| Kaam | File ya folder |
+| Area | File or folder |
 | --- | --- |
-| App navigation aur screens | [App.jsx](src/App.jsx), [components](src/components/) |
-| AI forms aur PDF export | [AIPages.jsx](src/components/ai/AIPages.jsx), [pdf.js](src/utils/pdf.js) |
-| API routes aur permission checks | [backend/app.py](backend/app.py), [backend/auth.py](backend/auth.py) |
-| Database tables aur profile trigger | [backend/schema.sql](backend/schema.sql) |
+| App navigation and screens | [App.jsx](src/App.jsx), [components](src/components/) |
+| AI forms and PDF export | [AIPages.jsx](src/components/ai/AIPages.jsx), [pdf.js](src/utils/pdf.js) |
+| API routes and permission checks | [backend/app.py](backend/app.py), [backend/auth.py](backend/auth.py) |
+| Database tables and profile trigger | [backend/schema.sql](backend/schema.sql) |
 
-Repository mein project-wide license file abhi listed nahi hai. Redistribution aur commercial reuse ki terms ke liye maintainer se confirm karein.
+The repository currently has no project-wide license file. Check with the maintainer about terms for redistribution and commercial reuse.
