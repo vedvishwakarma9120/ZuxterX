@@ -1,0 +1,104 @@
+/* Place one decorative layer inside a positioned host. */
+.wthrsys-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  border-radius: inherit;
+}
+
+.wthrsys-layer::before,
+.wthrsys-layer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.wthrsys-layer[data-weather="summer"] {
+  background: url("./forest.png") center / cover no-repeat;
+}
+
+.wthrsys-layer[data-weather="summer"]::before {
+  inset: -8%;
+  background: conic-gradient(from 145deg at 50% 50%, transparent, #ffd98738 8deg, transparent 13deg 23deg, #ffe7a83b 28deg, transparent 35deg);
+  animation: wthrsys-sun 11s ease-in-out infinite alternate;
+}
+
+@keyframes wthrsys-sun {
+  to { transform: translateX(3%); opacity: .55; }
+}
+
+.wthrsys-layer[data-weather="winter"] {
+  container-type: size;
+}
+
+.wthrsys-layer[data-weather="winter"]::before {
+  --snow-size: max(100cqw, 100cqh);
+  top: calc(-1 * var(--snow-size));
+  background: url("./snow.svg") center top / var(--snow-size) var(--snow-size) repeat-y;
+  animation: wthrsys-snow 18s linear infinite;
+}
+
+.wthrsys-layer[data-weather="winter"]::after {
+  inset: auto 0 0;
+  height: clamp(58px, 10vh, 106px);
+  background: url("./snow-village.svg") center bottom / auto 100% repeat-x;
+}
+
+@keyframes wthrsys-snow {
+  from { transform: translateY(0); }
+  to { transform: translateY(var(--snow-size)); }
+}
+
+.wthrsys-layer[data-weather="rain"] {
+  --umbrella: url("./umbrella.svg");
+  background:
+    var(--umbrella) 94% 91% / clamp(96px, 15vw, 195px) auto no-repeat,
+    var(--umbrella) 8% 14% / clamp(46px, 6vw, 78px) auto no-repeat,
+    var(--umbrella) 43% 76% / clamp(62px, 9vw, 118px) auto no-repeat,
+    var(--umbrella) 79% 7% / clamp(54px, 8vw, 105px) auto no-repeat,
+    var(--umbrella) 13% 96% / clamp(58px, 7vw, 90px) auto no-repeat,
+    linear-gradient(175deg, #51698150, transparent 68%);
+}
+
+.wthrsys-layer[data-weather="rain"]::before,
+.wthrsys-layer[data-weather="rain"]::after {
+  background-image: url("./rain.svg");
+  inset: -50%;
+  transform: skewX(-9deg);
+  --tile: 320px;
+  background-size: var(--tile) var(--tile);
+  animation: wthrsys-rain .58s linear infinite;
+}
+
+.wthrsys-layer[data-weather="rain"]::after {
+  --tile: 201px;
+  opacity: .45;
+  animation-duration: .74s;
+  animation-delay: -.36s;
+}
+
+@keyframes wthrsys-rain {
+  to { background-position: 0 var(--tile); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wthrsys-layer[data-weather="rain"]::before { animation: wthrsys-rain 6s linear infinite; }
+  .wthrsys-layer[data-weather="rain"]::after { content: none; }
+  .wthrsys-layer[data-weather="summer"]::before {
+    animation: wthrsys-fade 5s ease-in-out infinite alternate;
+  }
+  .wthrsys-layer[data-weather]::after { animation: none; }
+  .wthrsys-layer[data-weather="winter"]::before {
+    animation: wthrsys-snow 36s linear infinite;
+  }
+}
+
+@keyframes wthrsys-fade {
+  from { opacity: .45; }
+  to { opacity: 1; }
+}
+
+

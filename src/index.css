@@ -74,3 +74,12 @@ button, input, textarea, select { font-family: inherit; }
 .sidebar-wrap > button { flex-shrink: 0; }
 .sidebar-wrap button span:first-child { flex-shrink: 0; }
 .mobile-bottomnav { padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+.wthrsys-layer.app-weather {
+  position: fixed;
+  z-index: 2147483647;
+  opacity: 0.45;
+}
+
+.app-weather[data-weather="summer"] {
+  opacity: 0.14;
+}

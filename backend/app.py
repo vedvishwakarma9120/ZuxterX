@@ -65,10 +65,6 @@ def is_rate_limited(key, max_requests, window_seconds):
     _rate_limits[key].append(now)
     return False
 
-# ── OTP helpers ──────────────────────────────────────────────────────────────
-OTP_EXPIRY_SECONDS = 300   # 5 minutes
-OTP_MAX_ATTEMPTS   = 5
-
 def validate_password(password):
     """Enforce strong password requirements. Returns error message or None."""
     if len(password) < 8:
